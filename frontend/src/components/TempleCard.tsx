@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { MapPin, Play, MoreVertical, Share2, Edit3, Trash2, Info, Star, X } from 'lucide-react';
+import { MapPin, Play, MoreVertical, Share2, Edit3, Trash2, Info, Star, X, ListVideo } from 'lucide-react';
 import { Temple } from '../types';
 import { PLANETS, DEITIES } from '../data/constants';
 import { getTempleVideoUrls } from '../utils/videoUrls';
@@ -47,6 +47,9 @@ export const TempleCard: React.FC<TempleCardProps> = ({
     (temple.jothidarPaarvai || temple.jothidarPaarvaiNotes?.trim()) &&
       temple.jothidarPaarvaiNotes?.trim()
   );
+
+  const videoUrls = getTempleVideoUrls(temple);
+  const hasMultipleVideos = videoUrls.length > 1;
 
   const canEdit = currentUser.role === 'contributor' || currentUser.role === 'admin';
   const canDelete = currentUser.role === 'admin';
@@ -115,6 +118,23 @@ export const TempleCard: React.FC<TempleCardProps> = ({
               #{resolvedTempleNumber}
             </span>
           </div>
+        )}
+
+        {/* Option A (Multi-Video): Photo Corner Badge (Bottom Right) */}
+        {hasMultipleVideos && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openVideoModal(videoUrls, temple.name);
+            }}
+            aria-label={`${videoUrls.length} videos available`}
+            title={`${videoUrls.length} videos available`}
+            className="absolute bottom-2.5 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0a1320]/80 backdrop-blur-md border border-amber-400/60 text-amber-300 text-[11px] font-semibold tabular-nums leading-none shadow-md shadow-amber-950/40 hover:bg-[#141b2d] active:scale-95 transition-all cursor-pointer"
+          >
+            <ListVideo className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>{videoUrls.length} Videos</span>
+          </button>
         )}
 
         {/* 3-dot Action Menu Button (Top Right) */}
@@ -271,23 +291,36 @@ export const TempleCard: React.FC<TempleCardProps> = ({
 
         {/* Bottom Actions Row (Matching Screenshot 1) */}
         <div className="mt-4 pt-3 border-t border-[#24273a] flex items-center justify-between gap-2">
-          {/* "Watch" Link */}
-          {(() => {
-            const videoUrls = getTempleVideoUrls(temple);
-            return (
-              <button
-                onClick={() => openVideoModal(videoUrls, temple.name)}
-                className="flex items-center gap-2 group cursor-pointer text-left shrink-0"
-              >
-                <div className="w-6 h-6 rounded-full bg-[#f5a623] flex items-center justify-center text-black group-hover:scale-110 transition-transform shadow-md shadow-amber-500/20 shrink-0">
-                  <Play className="w-3 h-3 fill-black ml-0.5" />
-                </div>
-                <span className="text-xs font-semibold text-[#f5a623] underline decoration-[#f5a623]/60 group-hover:decoration-[#f5a623] transition-colors whitespace-nowrap">
-                  Watch{videoUrls.length > 1 ? ` (${videoUrls.length})` : ''}
-                </span>
-              </button>
-            );
-          })()}
+          {/* "Watch" Link / Multi-Video Pill (Option B) */}
+          {hasMultipleVideos ? (
+            <button
+              type="button"
+              onClick={() => openVideoModal(videoUrls, temple.name)}
+              aria-label={`Watch ${videoUrls.length} videos`}
+              className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/50 hover:bg-amber-500/25 active:scale-95 transition-all group cursor-pointer text-left shrink-0 shadow-sm shadow-amber-500/15"
+            >
+              <div className="w-5 h-5 rounded-full bg-[#f5a623] flex items-center justify-center text-black group-hover:scale-105 transition-transform shadow-sm shadow-amber-500/25 shrink-0">
+                <Play className="w-2.5 h-2.5 fill-black ml-0.5" />
+              </div>
+              <span className="text-xs font-semibold text-amber-300 whitespace-nowrap tabular-nums">
+                Watch · {videoUrls.length}
+              </span>
+              <ListVideo className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openVideoModal(videoUrls, temple.name)}
+              className="flex items-center gap-2 group cursor-pointer text-left shrink-0"
+            >
+              <div className="w-6 h-6 rounded-full bg-[#f5a623] flex items-center justify-center text-black group-hover:scale-110 transition-transform shadow-md shadow-amber-500/20 shrink-0">
+                <Play className="w-3 h-3 fill-black ml-0.5" />
+              </div>
+              <span className="text-xs font-semibold text-[#f5a623] underline decoration-[#f5a623]/60 group-hover:decoration-[#f5a623] transition-colors whitespace-nowrap">
+                Watch
+              </span>
+            </button>
+          )}
 
           <div className="flex items-center gap-2">
             {/* Cyan Star Button -> Opens saved Jothidar Paarvai notes popup */}
