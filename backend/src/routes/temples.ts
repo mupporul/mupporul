@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../db/database.js';
+import { normalizeTempleVideoUrls } from '../utils/videoUrls.js';
 
 export const templesRouter = Router();
 
@@ -59,7 +60,7 @@ templesRouter.get('/:id', async (req: Request, res: Response) => {
 templesRouter.post('/', async (req: Request, res: Response) => {
   try {
     await db.syncFromSupabase();
-    const { name, location, state, planets, deity, significance, remedies, solutionTags, imageUrl, videoUrl, timings, history, poojaDetails, contactNumber, jothidarPaarvai, jothidarPaarvaiNotes } = req.body;
+    const { name, location, state, planets, deity, significance, remedies, solutionTags, imageUrl, videoUrl, videoUrls, timings, history, poojaDetails, contactNumber, jothidarPaarvai, jothidarPaarvaiNotes } = req.body;
 
     if (!name || !location || !deity || !significance) {
       res.status(400).json({
@@ -68,6 +69,8 @@ templesRouter.post('/', async (req: Request, res: Response) => {
       });
       return;
     }
+
+    const normalizedVideos = normalizeTempleVideoUrls(videoUrls, videoUrl);
 
     const newTemple = db.createTemple({
       name,
@@ -79,7 +82,8 @@ templesRouter.post('/', async (req: Request, res: Response) => {
       remedies: [],
       solutionTags: Array.isArray(solutionTags) ? solutionTags : [],
       imageUrl: imageUrl || '',
-      videoUrl: videoUrl || '',
+      videoUrl: normalizedVideos[0] || '',
+      videoUrls: normalizedVideos,
       timings: timings || '',
       history: history || '',
       poojaDetails: poojaDetails || '',

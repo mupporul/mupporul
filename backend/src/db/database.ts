@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { Temple, TempleSubmission, UserProfile, Role, Deity, SolutionTag, NaamaVilakkamEntry } from '../types.js';
 import { INITIAL_TEMPLES, INITIAL_SUBMISSIONS, INITIAL_USERS, INITIAL_DEITIES, INITIAL_SOLUTION_TAGS } from './initialData.js';
+import { normalizeTempleVideoUrls } from '../utils/videoUrls.js';
 import {
   isSupabaseConfigured,
   fetchTemplesFromSupabase,
@@ -341,8 +342,11 @@ export class Database {
     const cleanSolutionTags = Array.isArray(templeData.solutionTags)
       ? Array.from(new Set(templeData.solutionTags.filter(id => typeof id === 'string' && id.trim())))
       : [];
+    const normalizedVideos = normalizeTempleVideoUrls(templeData.videoUrls, templeData.videoUrl);
     const newTemple: Temple = {
       ...templeData,
+      videoUrl: normalizedVideos[0] || '',
+      videoUrls: normalizedVideos,
       remedies: [],
       solutionTags: cleanSolutionTags,
       jothidarPaarvai: hasJp,
@@ -373,6 +377,11 @@ export class Database {
       ...updates,
       remedies: [],
     };
+    if (updates.videoUrls !== undefined || updates.videoUrl !== undefined) {
+      const normalizedVideos = normalizeTempleVideoUrls(updates.videoUrls, updates.videoUrl);
+      sanitizedUpdates.videoUrls = normalizedVideos;
+      sanitizedUpdates.videoUrl = normalizedVideos[0] || '';
+    }
     if (updates.solutionTags !== undefined) {
       sanitizedUpdates.solutionTags = Array.isArray(updates.solutionTags)
         ? Array.from(new Set(updates.solutionTags.filter(tagId => typeof tagId === 'string' && tagId.trim())))
@@ -629,6 +638,7 @@ export class Database {
 
       if (!existing) {
         console.log(`[Database] Auto-reconciling approved submission into temples directory: "${sub.templeData.name}"`);
+        const normalizedVideos = normalizeTempleVideoUrls(sub.templeData.videoUrls, sub.templeData.videoUrl);
         const synthesizedTemple: Temple = {
           id: sub.templeId || `temple-approved-${sub.id}`,
           name: sub.templeData.name,
@@ -640,7 +650,8 @@ export class Database {
           remedies: [],
           solutionTags: Array.isArray(sub.templeData.solutionTags) ? sub.templeData.solutionTags : [],
           imageUrl: sub.templeData.imageUrl || '',
-          videoUrl: sub.templeData.videoUrl || '',
+          videoUrl: normalizedVideos[0] || '',
+          videoUrls: normalizedVideos,
           timings: sub.templeData.timings || '',
           history: sub.templeData.history || '',
           poojaDetails: sub.templeData.poojaDetails || '',

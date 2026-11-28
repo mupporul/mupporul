@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS temples (
   significance TEXT NOT NULL,
   image_url TEXT,
   video_url TEXT,
+  video_urls JSONB DEFAULT '[]'::jsonb,
   timings TEXT,
   history TEXT,
   pooja_details TEXT,

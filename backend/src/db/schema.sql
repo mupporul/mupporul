@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS temples (
     significance TEXT NOT NULL,
     image_url TEXT,
     video_url TEXT,
+    video_urls JSONB DEFAULT '[]'::jsonb,
     timings VARCHAR(255) DEFAULT '6:00 AM - 12:30 PM, 4:00 PM - 8:30 PM',
     history TEXT,
     pooja_details TEXT,

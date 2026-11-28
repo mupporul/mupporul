@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PLANETS, DEITIES } from '../data/constants';
+import { getTempleVideoUrls } from '../utils/videoUrls';
 import { buildTempleNumberMap } from '../utils/templeNumbering';
 
 export const TempleDetailModal: React.FC = () => {
@@ -226,15 +227,23 @@ export const TempleDetailModal: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-[#141624] via-transparent to-black/30 pointer-events-none" />
 
             {/* Floating Video Watch Button */}
-            {temple.videoUrl && (
-              <button
-                onClick={() => openVideoModal(temple.videoUrl, temple.name)}
-                className="absolute bottom-3 right-3 flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#f5a623] hover:bg-[#e69818] text-black font-bold text-xs shadow-lg shadow-amber-500/30 transition-transform hover:scale-105 cursor-pointer"
-              >
-                <Play className="w-3.5 h-3.5 fill-black ml-0.5" />
-                <span>Watch Video Tour</span>
-              </button>
-            )}
+            {(() => {
+              const videoUrls = getTempleVideoUrls(temple);
+              if (videoUrls.length === 0) return null;
+              return (
+                <button
+                  onClick={() => openVideoModal(videoUrls, temple.name, 0)}
+                  className="absolute bottom-3 right-3 flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#f5a623] hover:bg-[#e69818] text-black font-bold text-xs shadow-lg shadow-amber-500/30 transition-transform hover:scale-105 cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-black ml-0.5" />
+                  <span>
+                    {videoUrls.length > 1
+                      ? `Watch Videos (${videoUrls.length})`
+                      : 'Watch Video Tour'}
+                  </span>
+                </button>
+              );
+            })()}
 
             <div className="absolute bottom-3 left-3">
               <span className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-amber-300 text-[11px] font-semibold border border-white/10">
@@ -249,16 +258,46 @@ export const TempleDetailModal: React.FC = () => {
               <MapPin className="w-3.5 h-3.5 text-[#f5a623] shrink-0" />
               <span className="truncate">{temple.location}</span>
             </div>
-            {temple.videoUrl && (
-              <button
-                onClick={() => openVideoModal(temple.videoUrl, temple.name)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f5a623] hover:bg-[#e69818] text-black font-bold text-xs shadow-md shadow-amber-500/20 shrink-0 cursor-pointer active:scale-95 transition-transform"
-              >
-                <Play className="w-3 h-3 fill-black ml-0.5" />
-                <span>Video Tour</span>
-              </button>
-            )}
+            {(() => {
+              const videoUrls = getTempleVideoUrls(temple);
+              if (videoUrls.length === 0) return null;
+              return (
+                <button
+                  onClick={() => openVideoModal(videoUrls, temple.name, 0)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f5a623] hover:bg-[#e69818] text-black font-bold text-xs shadow-md shadow-amber-500/20 shrink-0 cursor-pointer active:scale-95 transition-transform"
+                >
+                  <Play className="w-3 h-3 fill-black ml-0.5" />
+                  <span>
+                    {videoUrls.length > 1 ? `Videos (${videoUrls.length})` : 'Video Tour'}
+                  </span>
+                </button>
+              );
+            })()}
           </div>
+
+          {/* Quick Video Selector when Temple has multiple YouTube videos */}
+          {(() => {
+            const videoUrls = getTempleVideoUrls(temple);
+            if (videoUrls.length <= 1) return null;
+            return (
+              <div className="p-3 rounded-2xl bg-[#151828] border border-[#282c46] flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-amber-300 mr-1">
+                  Video Tours ({videoUrls.length}):
+                </span>
+                {videoUrls.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => openVideoModal(videoUrls, temple.name, idx)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1d2136] hover:bg-[#f5a623] text-gray-200 hover:text-black border border-[#323759] hover:border-[#f5a623] text-xs font-bold cursor-pointer transition-all"
+                  >
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>Video {idx + 1}</span>
+                  </button>
+                ))}
+              </div>
+            );
+          })()}
 
           {/* Temple Significance */}
           {(temple.significance || temple.descriptionTamil) && (

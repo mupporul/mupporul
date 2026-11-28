@@ -17,6 +17,7 @@ import { INITIAL_USERS, DEITIES } from '../data/constants';
 
 import { api } from '../services/api';
 import { buildTempleNumberMap } from '../utils/templeNumbering';
+import { normalizeTempleVideoUrls } from '../utils/videoUrls';
 
 export type AppTab = 'temples' | 'solution' | 'review' | 'quiz' | 'naama_vilakkam' | 'profile' | 'analytics';
 
@@ -29,7 +30,7 @@ interface AppContextType {
   filters: FilterState;
   activeTab: AppTab;
   selectedTempleForDetail: Temple | null;
-  videoModalUrl: { url: string; title: string } | null;
+  videoModalUrl: { url: string; urls: string[]; title: string; initialIndex?: number } | null;
   isFilterOpen: boolean;
   isAddEditModalOpen: boolean;
   templeToEdit: Temple | null;
@@ -115,7 +116,7 @@ interface AppContextType {
   closeAddEditModal: () => void;
   openDetailModal: (temple: Temple) => void;
   closeDetailModal: () => void;
-  openVideoModal: (url: string, title: string) => void;
+  openVideoModal: (urlOrUrls: string | string[], title: string, initialIndex?: number) => void;
   closeVideoModal: () => void;
   setIsFilterOpen: (isOpen: boolean) => void;
   incrementViews: (templeId: string) => void;
@@ -275,7 +276,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
   const [selectedTempleForDetail, setSelectedTempleForDetail] = useState<Temple | null>(null);
-  const [videoModalUrl, setVideoModalUrl] = useState<{ url: string; title: string } | null>(null);
+  const [videoModalUrl, setVideoModalUrl] = useState<{ url: string; urls: string[]; title: string; initialIndex?: number } | null>(null);
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false);
   const [templeToEdit, setTempleToEdit] = useState<Temple | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -352,7 +353,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             remedies: [],
             solutionTags: Array.isArray(sub.templeData.solutionTags) ? sub.templeData.solutionTags : [],
             imageUrl: sub.templeData.imageUrl || '',
-            videoUrl: sub.templeData.videoUrl || '',
+            videoUrl: normalizeTempleVideoUrls(sub.templeData.videoUrls, sub.templeData.videoUrl)[0] || '',
+            videoUrls: normalizeTempleVideoUrls(sub.templeData.videoUrls, sub.templeData.videoUrl),
             timings: sub.templeData.timings || '',
             history: sub.templeData.history || '',
             poojaDetails: sub.templeData.poojaDetails || '',
@@ -1404,8 +1406,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     refreshFreshData();
   };
 
-  const openVideoModal = (url: string, title: string) => {
-    setVideoModalUrl({ url, title });
+  const openVideoModal = (urlOrUrls: string | string[], title: string, initialIndex = 0) => {
+    const urls = Array.isArray(urlOrUrls)
+      ? urlOrUrls.map(u => u.trim()).filter(Boolean)
+      : urlOrUrls && urlOrUrls.trim()
+      ? [urlOrUrls.trim()]
+      : [];
+    const safeIndex = initialIndex >= 0 && initialIndex < urls.length ? initialIndex : 0;
+    setVideoModalUrl({
+      url: urls[safeIndex] || '',
+      urls,
+      title,
+      initialIndex: safeIndex,
+    });
   };
 
   const closeVideoModal = () => setVideoModalUrl(null);
@@ -1425,8 +1438,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActionLoadingText(isEdit ? 'Updating Temple...' : 'Submitting Temple...');
     try {
       const now = new Date().toISOString();
+      const normalizedVideos = normalizeTempleVideoUrls(data.videoUrls, data.videoUrl);
       const cleanData = {
         ...data,
+        videoUrl: normalizedVideos[0] || '',
+        videoUrls: normalizedVideos,
         remedies: [],
       };
       const existingTemple = isEdit ? temples.find(t => t.id === existingTempleId) : undefined;
@@ -1542,7 +1558,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           remedies: [],
           solutionTags: Array.isArray(targetSub.templeData.solutionTags) ? targetSub.templeData.solutionTags : [],
           imageUrl: targetSub.templeData.imageUrl || '',
-          videoUrl: targetSub.templeData.videoUrl || '',
+          videoUrl: normalizeTempleVideoUrls(targetSub.templeData.videoUrls, targetSub.templeData.videoUrl)[0] || '',
+          videoUrls: normalizeTempleVideoUrls(targetSub.templeData.videoUrls, targetSub.templeData.videoUrl),
           timings: targetSub.templeData.timings || '',
           history: targetSub.templeData.history || '',
           poojaDetails: targetSub.templeData.poojaDetails || '',

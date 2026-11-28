@@ -1,6 +1,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 import { Temple, TempleSubmission, UserProfile, Deity, SolutionTag, NaamaVilakkamEntry } from '../types.js';
+import { normalizeTempleVideoUrls } from '../utils/videoUrls.js';
 
 const supabaseUrl = process.env.SUPABASE_URL || '';
 const supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -175,6 +176,8 @@ export async function fetchTemplesFromSupabase(): Promise<Temple[]> {
         }
       : undefined;
 
+    const normalizedVideos = normalizeTempleVideoUrls(row.video_urls, row.video_url);
+
     return {
       id: row.id,
       name: row.name,
@@ -186,7 +189,8 @@ export async function fetchTemplesFromSupabase(): Promise<Temple[]> {
       remedies: [],
       solutionTags,
       imageUrl: row.image_url,
-      videoUrl: row.video_url || '',
+      videoUrl: normalizedVideos[0] || '',
+      videoUrls: normalizedVideos,
       timings: row.timings || '',
       history: row.history || '',
       poojaDetails: row.pooja_details || '',
@@ -215,6 +219,7 @@ export function buildSupabaseTempleRow(temple: Temple) {
       };
 
   const hasJp = Boolean(temple.jothidarPaarvai || (temple.jothidarPaarvaiNotes && temple.jothidarPaarvaiNotes.trim()));
+  const normalizedVideos = normalizeTempleVideoUrls(temple.videoUrls, temple.videoUrl);
 
   return {
     id: temple.id,
@@ -225,7 +230,8 @@ export function buildSupabaseTempleRow(temple: Temple) {
     deity: temple.deity || 'shivan',
     significance: temple.significance || '',
     image_url: temple.imageUrl || '',
-    video_url: temple.videoUrl || '',
+    video_url: normalizedVideos[0] || '',
+    video_urls: normalizedVideos,
     timings: temple.timings || '',
     history: temple.history || '',
     pooja_details: temple.poojaDetails || '',
@@ -253,7 +259,11 @@ export function buildSupabaseTempleUpdateRow(updates: Partial<Temple>, currentTe
   if (updates.deity !== undefined) row.deity = updates.deity;
   if (updates.significance !== undefined) row.significance = updates.significance;
   if (updates.imageUrl !== undefined) row.image_url = updates.imageUrl;
-  if (updates.videoUrl !== undefined) row.video_url = updates.videoUrl;
+  if (updates.videoUrls !== undefined || updates.videoUrl !== undefined) {
+    const normalizedVideos = normalizeTempleVideoUrls(updates.videoUrls, updates.videoUrl);
+    row.video_url = normalizedVideos[0] || '';
+    row.video_urls = normalizedVideos;
+  }
   if (updates.timings !== undefined) row.timings = updates.timings;
   if (updates.history !== undefined) row.history = updates.history;
   if (updates.poojaDetails !== undefined) row.pooja_details = updates.poojaDetails;
@@ -295,7 +305,12 @@ export async function insertTempleToSupabase(temple: Temple): Promise<Temple> {
   if (!supabase) throw new Error('Supabase not configured');
   const row = buildSupabaseTempleRow(temple);
 
-  const { error } = await supabase.from('temples').upsert(row);
+  let { error } = await supabase.from('temples').upsert(row);
+  if (error && error.message?.includes('video_urls')) {
+    const { video_urls: _omit, ...fallbackRow } = row;
+    const retry = await supabase.from('temples').upsert(fallbackRow);
+    error = retry.error;
+  }
   if (error) {
     console.error('[Supabase] Error inserting/upserting temple:', error.message);
     throw error;
@@ -313,7 +328,12 @@ export async function updateTempleInSupabase(
   if (!supabase) throw new Error('Supabase not configured');
   const row = buildSupabaseTempleUpdateRow(updates, currentTemple);
 
-  const { error } = await supabase.from('temples').update(row).eq('id', id);
+  let { error } = await supabase.from('temples').update(row).eq('id', id);
+  if (error && error.message?.includes('video_urls')) {
+    const { video_urls: _omit, ...fallbackRow } = row;
+    const retry = await supabase.from('temples').update(fallbackRow).eq('id', id);
+    error = retry.error;
+  }
   if (error) {
     console.error('[Supabase] Error updating temple:', error.message);
     throw error;
@@ -574,6 +594,8 @@ export function normalizeSupabaseSubmission(row: any): TempleSubmission {
   const submittedBy = safeParseJson(row.submitted_by);
   const reviewedBy = row.reviewed_by ? safeParseJson(row.reviewed_by) : undefined;
 
+  const normalizedVideos = normalizeTempleVideoUrls(templeData?.videoUrls, templeData?.videoUrl);
+
   return {
     id: row.id,
     type: row.type || 'new',
@@ -586,7 +608,8 @@ export function normalizeSupabaseSubmission(row: any): TempleSubmission {
       deity: templeData?.deity || 'shivan',
       significance: templeData?.significance || templeData?.descriptionTamil || '',
       imageUrl: templeData?.imageUrl || '',
-      videoUrl: templeData?.videoUrl || '',
+      videoUrl: normalizedVideos[0] || '',
+      videoUrls: normalizedVideos,
       timings: templeData?.timings || '',
       history: templeData?.history || '',
       poojaDetails: templeData?.poojaDetails || '',

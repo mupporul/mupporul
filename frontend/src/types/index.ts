@@ -51,6 +51,7 @@ export interface Temple {
   descriptionEnglish?: string;
   imageUrl: string;
   videoUrl: string;
+  videoUrls?: string[];
   pariharamInfo?: string;
   timings: string;
   history?: string;

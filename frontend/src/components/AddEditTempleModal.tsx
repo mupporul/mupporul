@@ -22,6 +22,7 @@ import { PLANETS, STATES } from '../data/constants';
 import { Temple } from '../types';
 import { api } from '../services/api';
 import { LoadingSpinner } from './LoadingSpinner';
+import { getTempleVideoUrls } from '../utils/videoUrls';
 
 export const AddEditTempleModal: React.FC = () => {
   const {
@@ -52,7 +53,7 @@ export const AddEditTempleModal: React.FC = () => {
     significance: '',
     remedies: [] as string[],
     imageUrl: '',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrls: [''] as string[],
     timings: 'காலை 6:00 - 12:30, மாலை 4:00 - இரவு 8:30',
     history: '',
     poojaDetails: '',
@@ -93,6 +94,7 @@ export const AddEditTempleModal: React.FC = () => {
     if (!isAddEditModalOpen) return;
 
     if (templeToEdit) {
+      const existingVideos = getTempleVideoUrls(templeToEdit);
       setFormData({
         name: templeToEdit.name,
         location: templeToEdit.location,
@@ -102,7 +104,7 @@ export const AddEditTempleModal: React.FC = () => {
         significance: templeToEdit.significance || templeToEdit.descriptionTamil || '',
         remedies: templeToEdit.remedies || [],
         imageUrl: templeToEdit.imageUrl || '',
-        videoUrl: templeToEdit.videoUrl || '',
+        videoUrls: existingVideos.length > 0 ? existingVideos : [''],
         timings: templeToEdit.timings || '',
         history: templeToEdit.history || '',
         poojaDetails: templeToEdit.poojaDetails || '',
@@ -123,7 +125,7 @@ export const AddEditTempleModal: React.FC = () => {
         significance: '',
         remedies: [],
         imageUrl: '',
-        videoUrl: '',
+        videoUrls: [''],
         timings: '',
         history: '',
         poojaDetails: '',
@@ -353,12 +355,18 @@ export const AddEditTempleModal: React.FC = () => {
 
     setIsSubmitting(true);
     try {
+      const cleanedVideoUrls = Array.from(
+        new Set(formData.videoUrls.map(url => url.trim()).filter(Boolean))
+      );
+      const { videoUrls: _discard, ...restFormData } = formData;
       const submissionData = {
-        ...formData,
+        ...restFormData,
         name: trimmedName,
         location: trimmedLocation,
         significance: trimmedSignificance,
         imageUrl: formData.imageUrl || '',
+        videoUrl: cleanedVideoUrls[0] || '',
+        videoUrls: cleanedVideoUrls,
         jothidarPaarvai: formData.jothidarPaarvai,
         jothidarPaarvaiNotes: formData.jothidarPaarvai ? formData.jothidarPaarvaiNotes.trim() : '',
         solutionTags: formData.solutionTags || [],
@@ -1119,18 +1127,68 @@ export const AddEditTempleModal: React.FC = () => {
               ) : null}
             </div>
 
-            {/* Video Link */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">
-                Temple Video URL (YouTube / Video Tour)
-              </label>
-              <input
-                type="text"
-                value={formData.videoUrl}
-                onChange={(e) => setFormData(prev => ({ ...prev, videoUrl: e.target.value }))}
-                placeholder="https://www.youtube.com/watch?v=..."
-                className="w-full bg-[#1a1c2d] text-gray-100 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-[#2d314b] focus:border-[#f5a623]"
-              />
+            {/* Video Links (Supports Multiple YouTube URLs) */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-semibold text-gray-300">
+                  Temple YouTube Video URLs (Video Tour)
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData(prev => ({
+                      ...prev,
+                      videoUrls: [...prev.videoUrls, ''],
+                    }))
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-[#f5a623] hover:bg-amber-500/25 text-[11px] font-bold cursor-pointer transition-all"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Video Link</span>
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {formData.videoUrls.map((urlVal, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-gray-400 w-6 text-center shrink-0 tabular-nums">
+                      #{idx + 1}
+                    </span>
+                    <input
+                      type="text"
+                      value={urlVal}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFormData(prev => {
+                          const next = [...prev.videoUrls];
+                          next[idx] = val;
+                          return { ...prev, videoUrls: next };
+                        });
+                      }}
+                      placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                      className="flex-1 bg-[#1a1c2d] text-gray-100 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-[#2d314b] focus:border-[#f5a623]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData(prev => {
+                          if (prev.videoUrls.length <= 1) {
+                            return { ...prev, videoUrls: [''] };
+                          }
+                          return {
+                            ...prev,
+                            videoUrls: prev.videoUrls.filter((_, i) => i !== idx),
+                          };
+                        })
+                      }
+                      aria-label={`Remove video ${idx + 1}`}
+                      className="p-2 rounded-xl bg-[#1a1c2d] border border-[#2d314b] text-gray-400 hover:text-red-400 hover:border-red-500/40 cursor-pointer transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Submission / Publish Policy note */}
