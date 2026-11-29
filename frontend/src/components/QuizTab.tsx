@@ -18,6 +18,7 @@ import confetti from 'canvas-confetti';
 import { useApp } from '../context/AppContext';
 import { PLANETS, DEITIES } from '../data/constants';
 import { Temple } from '../types';
+import { MjQuizWorkspace } from './mjquiz/MjQuizWorkspace';
 
 // Canonical Tamil Navagraha order
 const CANONICAL_PLANET_ORDER = ['suri', 'san', 'sev', 'puth', 'guru', 'suk', 'sani', 'rahu', 'kethu'];
@@ -36,7 +37,14 @@ interface QuestionHistoryItem {
 }
 
 export const QuizTab: React.FC = () => {
-  const { temples, setActiveTab, openDetailModal, isMobileFrame, deities } = useApp();
+  const {
+    temples,
+    setActiveTab,
+    openDetailModal,
+    deities,
+    preferredQuizSource,
+    setPreferredQuizSource,
+  } = useApp();
 
   // Only include temples that have at least 1 valid Navagraha planet assigned
   const eligibleTemples = useMemo(
@@ -47,17 +55,8 @@ export const QuizTab: React.FC = () => {
     [temples]
   );
 
-  const [quizSource, setQuizSource] = useState<'temple' | 'mjquiz'>('temple');
-
-  const mjquizUrl = useMemo(() => {
-    if (typeof window !== 'undefined') {
-      const host = window.location.hostname;
-      if (host === 'localhost' || host === '127.0.0.1' || host.includes('run.app')) {
-        return '/mjquiz/index.html?embed=1';
-      }
-    }
-    return 'https://mupporul.github.io/mjquiz/?embed=1';
-  }, []);
+  const quizSource = preferredQuizSource;
+  const setQuizSource = setPreferredQuizSource;
 
   // Pick up to 10 randomized temples on the fly from eligible planet-tagged temples
   const [quizTemples, setQuizTemples] = useState<Temple[]>([]);
@@ -214,18 +213,6 @@ export const QuizTab: React.FC = () => {
           <span>MJQuiz (பாடத்திட்டம்)</span>
         </button>
       </div>
-
-      {quizSource === 'mjquiz' && (
-        <a
-          href="https://mupporul.github.io/mjquiz/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#f5a623] hover:underline whitespace-nowrap"
-        >
-          <span>Full Screen</span>
-          <ExternalLink className="w-3 h-3" />
-        </a>
-      )}
     </div>
   );
 
@@ -233,12 +220,7 @@ export const QuizTab: React.FC = () => {
     return (
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#0d0f18]">
         {renderModeSwitcher()}
-        <iframe
-          src={mjquizUrl}
-          title="MJQuiz — தமிழ் ஜோதிட வினாடி வினா"
-          className="flex-1 w-full min-h-0 border-0 bg-[#0d0f18]"
-          allow="clipboard-write"
-        />
+        <MjQuizWorkspace />
       </div>
     );
   }

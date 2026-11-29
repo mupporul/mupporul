@@ -574,6 +574,28 @@ class ApiService {
     return json.data;
   }
 
+  // Authenticated Private MJQuiz .txt Sources
+  async getMjQuizSources(forceRefresh = false): Promise<{
+    coursesText: string;
+    questionsText: string;
+    answersText: string;
+    puzzlesText: string;
+    sourceLabel: string;
+  }> {
+    const url = new URL(`${this.baseUrl}/mjquiz/sources`, window.location.origin);
+    if (forceRefresh) {
+      url.searchParams.set('refresh', '1');
+    }
+    const res = await this.fetchWithAntiCache(url.toString());
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.success === false) {
+      const error = new Error(json.error || `HTTP error ${res.status}`) as Error & { status?: number };
+      error.status = res.status;
+      throw error;
+    }
+    return json.data;
+  }
+
   // Stats
   async getStats() {
     try {

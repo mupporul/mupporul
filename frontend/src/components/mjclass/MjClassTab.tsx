@@ -27,7 +27,7 @@ const STORAGE_KEYS = {
 } as const;
 
 export const MjClassTab: React.FC = () => {
-  const { currentUser, hasAdminSessionToken, verifyAdminPassword } = useApp();
+  const { currentUser, hasAdminSessionToken, verifyAdminPassword, openMjQuiz } = useApp();
 
   const [chapters, setChapters] = useState<MjChapterMeta[]>([]);
   const [pages, setPages] = useState<MjBookPage[]>([]);
@@ -505,6 +505,7 @@ export const MjClassTab: React.FC = () => {
               onFlipPrev={handleFlipPrev}
               onToggleBookmark={handleToggleBookmark}
               onJumpToId={handleJumpToId}
+              onOpenMjQuiz={openMjQuiz}
             />
             <DeskControls
               pages={pages}

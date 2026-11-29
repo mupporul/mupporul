@@ -45,8 +45,13 @@ interface AppContextType {
   
   isLoggedIn: boolean;
   setIsLoggedIn: (val: boolean) => void;
+  hasSessionToken: boolean;
   hasAdminSessionToken: boolean;
+  verifySessionPassword: (password: string) => Promise<{ success: boolean; message: string }>;
   verifyAdminPassword: (password: string) => Promise<{ success: boolean; message: string }>;
+  preferredQuizSource: 'temple' | 'mjquiz';
+  setPreferredQuizSource: (source: 'temple' | 'mjquiz') => void;
+  openMjQuiz: () => void;
   isLoginModalOpen: boolean;
   setIsLoginModalOpen: (isOpen: boolean) => void;
   openLoginModal: () => void;
@@ -270,6 +275,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
   const [hasAdminSessionToken, setHasAdminSessionToken] = useState<boolean>(() => api.hasAuthToken());
+  const [preferredQuizSource, setPreferredQuizSource] = useState<'temple' | 'mjquiz'>('temple');
   const [activeTab, setActiveTabState] = useState<AppTab>('temples');
   const [isTabLoading, setIsTabLoading] = useState<boolean>(false);
   const [actionLoadingText, setActionLoadingText] = useState<string | null>(null);
@@ -1157,13 +1163,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { success: false, message: 'Login failed. Please verify credentials.' };
   };
 
+  const verifySessionPassword = async (password: string): Promise<{ success: boolean; message: string }> => {
+    const res = await loginWithCredentials(currentUser.username || currentUser.email || 'admin', password);
+    setHasAdminSessionToken(api.hasAuthToken());
+    return res;
+  };
+
   const verifyAdminPassword = async (password: string): Promise<{ success: boolean; message: string }> => {
     if (currentUser.role !== 'admin') {
       return { success: false, message: 'Only administrators can unlock MJClass.' };
     }
-    const res = await loginWithCredentials(currentUser.username || currentUser.email || 'admin', password);
-    setHasAdminSessionToken(api.hasAuthToken());
-    return res;
+    return verifySessionPassword(password);
+  };
+
+  const openMjQuiz = () => {
+    setPreferredQuizSource('mjquiz');
+    setActiveTab('quiz');
   };
 
   const logout = () => {
@@ -1726,8 +1741,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isAddEditModalOpen,
         isLoggedIn,
         setIsLoggedIn,
+        hasSessionToken: hasAdminSessionToken,
         hasAdminSessionToken,
+        verifySessionPassword,
         verifyAdminPassword,
+        preferredQuizSource,
+        setPreferredQuizSource,
+        openMjQuiz,
         isLoginModalOpen,
         setIsLoginModalOpen,
         openLoginModal,

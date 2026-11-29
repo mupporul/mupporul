@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Bookmark, ExternalLink, Maximize2 } from 'lucide-react';
+import { ArrowRight, Bookmark, Maximize2 } from 'lucide-react';
 import { MjBookPage, MjBookTheme } from './types';
 
 interface BookPageContentProps {
@@ -10,6 +10,7 @@ interface BookPageContentProps {
   onToggleBookmark: (pageId: string) => void;
   onJumpToId: (targetId: string) => void;
   onInspectSvg: (svgHtml: string, caption?: string) => void;
+  onOpenMjQuiz?: () => void;
 }
 
 export const BookPageContent: React.FC<BookPageContentProps> = ({
@@ -20,6 +21,7 @@ export const BookPageContent: React.FC<BookPageContentProps> = ({
   onToggleBookmark,
   onJumpToId,
   onInspectSvg,
+  onOpenMjQuiz,
 }) => {
   const proseRef = useRef<HTMLDivElement>(null);
   const isMidnight = theme === 'midnight';
@@ -138,17 +140,16 @@ export const BookPageContent: React.FC<BookPageContentProps> = ({
           dangerouslySetInnerHTML={{ __html: page.htmlContent }}
         />
 
-        {(page.kind === 'practice' || page.kind === 'backcover') && (
+        {(page.kind === 'practice' || page.kind === 'backcover') && onOpenMjQuiz && (
           <div className="mt-5 pt-3.5 border-t border-[var(--paper-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <a
-              href="https://mupporul.github.io/mjquiz/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-[var(--paper-accent)] hover:underline whitespace-nowrap"
+            <button
+              type="button"
+              onClick={onOpenMjQuiz}
+              className="inline-flex items-center gap-1.5 font-semibold text-[var(--paper-accent)] hover:underline cursor-pointer whitespace-nowrap"
             >
               <span>MJQuiz-ல் பயிற்சி செய்க</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            </a>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </button>
           </div>
         )}
       </div>

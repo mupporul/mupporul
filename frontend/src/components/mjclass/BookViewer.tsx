@@ -20,6 +20,7 @@ interface BookViewerProps {
   onFlipPrev: () => void;
   onToggleBookmark: (pageId: string) => void;
   onJumpToId: (targetId: string) => void;
+  onOpenMjQuiz?: () => void;
 }
 
 export const BookViewer: React.FC<BookViewerProps> = ({
@@ -33,6 +34,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
   onFlipPrev,
   onToggleBookmark,
   onJumpToId,
+  onOpenMjQuiz,
 }) => {
   const [zoomedSvg, setZoomedSvg] = useState<{ svgHtml: string; caption?: string } | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -100,6 +102,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                     onToggleBookmark={onToggleBookmark}
                     onJumpToId={onJumpToId}
                     onInspectSvg={openInspect}
+                    onOpenMjQuiz={onOpenMjQuiz}
                   />
                 </div>
               ) : (
@@ -112,6 +115,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                     onToggleBookmark={onToggleBookmark}
                     onJumpToId={onJumpToId}
                     onInspectSvg={openInspect}
+                    onOpenMjQuiz={onOpenMjQuiz}
                   />
                 </div>
               )}
@@ -139,6 +143,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                     onToggleBookmark={onToggleBookmark}
                     onJumpToId={onJumpToId}
                     onInspectSvg={openInspect}
+                    onOpenMjQuiz={onOpenMjQuiz}
                   />
                 </div>
               )}
@@ -223,6 +228,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                   onToggleBookmark={onToggleBookmark}
                   onJumpToId={onJumpToId}
                   onInspectSvg={openInspect}
+                  onOpenMjQuiz={onOpenMjQuiz}
                 />
               )}
             </div>
@@ -237,6 +243,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                   onToggleBookmark={onToggleBookmark}
                   onJumpToId={onJumpToId}
                   onInspectSvg={openInspect}
+                  onOpenMjQuiz={onOpenMjQuiz}
                 />
               )}
             </div>
@@ -257,6 +264,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                     onToggleBookmark={onToggleBookmark}
                     onJumpToId={onJumpToId}
                     onInspectSvg={openInspect}
+                    onOpenMjQuiz={onOpenMjQuiz}
                   />
                 </div>
                 <div className="absolute inset-0 backface-hidden rotate-y-180 overflow-hidden">
@@ -268,6 +276,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                     onToggleBookmark={onToggleBookmark}
                     onJumpToId={onJumpToId}
                     onInspectSvg={openInspect}
+                    onOpenMjQuiz={onOpenMjQuiz}
                   />
                 </div>
               </div>
@@ -284,6 +293,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                     onToggleBookmark={onToggleBookmark}
                     onJumpToId={onJumpToId}
                     onInspectSvg={openInspect}
+                    onOpenMjQuiz={onOpenMjQuiz}
                   />
                 </div>
                 <div className="absolute inset-0 backface-hidden rotate-y-180 overflow-hidden">
@@ -295,6 +305,7 @@ export const BookViewer: React.FC<BookViewerProps> = ({
                     onToggleBookmark={onToggleBookmark}
                     onJumpToId={onJumpToId}
                     onInspectSvg={openInspect}
+                    onOpenMjQuiz={onOpenMjQuiz}
                   />
                 </div>
               </div>
