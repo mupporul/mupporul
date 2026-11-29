@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../db/database.js';
+import { signAuthToken } from '../utils/authToken.js';
 
 export const usersRouter = Router();
 
@@ -51,10 +52,17 @@ usersRouter.post('/login', async (req: Request, res: Response) => {
     }
 
     const { password: _, ...safeUser } = user;
+    const token = signAuthToken({
+      id: user.id,
+      username: user.username,
+      role: user.role,
+    });
+
     res.json({
       success: true,
       message: 'Login successful',
       data: safeUser,
+      token,
     });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });

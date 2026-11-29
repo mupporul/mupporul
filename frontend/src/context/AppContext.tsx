@@ -19,7 +19,7 @@ import { api } from '../services/api';
 import { buildTempleNumberMap } from '../utils/templeNumbering';
 import { normalizeTempleVideoUrls } from '../utils/videoUrls';
 
-export type AppTab = 'temples' | 'solution' | 'review' | 'quiz' | 'naama_vilakkam' | 'profile' | 'analytics';
+export type AppTab = 'temples' | 'solution' | 'review' | 'quiz' | 'naama_vilakkam' | 'mjclass' | 'profile' | 'analytics';
 
 interface AppContextType {
   temples: Temple[];
@@ -45,6 +45,8 @@ interface AppContextType {
   
   isLoggedIn: boolean;
   setIsLoggedIn: (val: boolean) => void;
+  hasAdminSessionToken: boolean;
+  verifyAdminPassword: (password: string) => Promise<{ success: boolean; message: string }>;
   isLoginModalOpen: boolean;
   setIsLoginModalOpen: (isOpen: boolean) => void;
   openLoginModal: () => void;
@@ -267,6 +269,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
   });
+  const [hasAdminSessionToken, setHasAdminSessionToken] = useState<boolean>(() => api.hasAuthToken());
   const [activeTab, setActiveTabState] = useState<AppTab>('temples');
   const [isTabLoading, setIsTabLoading] = useState<boolean>(false);
   const [actionLoadingText, setActionLoadingText] = useState<string | null>(null);
@@ -1101,6 +1104,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         setCurrentUserId(remoteUser.id);
         setIsLoggedIn(true);
+        setHasAdminSessionToken(api.hasAuthToken());
         try {
           localStorage.setItem('mupporul_is_logged_in', 'true');
           localStorage.setItem('mupporul_current_user_id', remoteUser.id);
@@ -1134,6 +1138,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         setCurrentUserId(localUser.id);
         setIsLoggedIn(true);
+        setHasAdminSessionToken(false);
         try {
           localStorage.setItem('mupporul_is_logged_in', 'true');
           localStorage.setItem('mupporul_current_user_id', localUser.id);
@@ -1152,7 +1157,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { success: false, message: 'Login failed. Please verify credentials.' };
   };
 
+  const verifyAdminPassword = async (password: string): Promise<{ success: boolean; message: string }> => {
+    if (currentUser.role !== 'admin') {
+      return { success: false, message: 'Only administrators can unlock MJClass.' };
+    }
+    const res = await loginWithCredentials(currentUser.username || currentUser.email || 'admin', password);
+    setHasAdminSessionToken(api.hasAuthToken());
+    return res;
+  };
+
   const logout = () => {
+    api.setAuthToken(null);
+    setHasAdminSessionToken(false);
     setIsLoggedIn(false);
     try {
       localStorage.setItem('mupporul_is_logged_in', 'false');
@@ -1710,6 +1726,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isAddEditModalOpen,
         isLoggedIn,
         setIsLoggedIn,
+        hasAdminSessionToken,
+        verifyAdminPassword,
         isLoginModalOpen,
         setIsLoginModalOpen,
         openLoginModal,

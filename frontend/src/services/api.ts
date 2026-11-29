@@ -30,9 +30,22 @@ function resolveInitialApiUrl(): string {
 
 class ApiService {
   private baseUrl: string;
+  private authToken: string | null = null;
 
   constructor() {
     this.baseUrl = resolveInitialApiUrl();
+  }
+
+  setAuthToken(token: string | null): void {
+    this.authToken = token && token.trim() ? token.trim() : null;
+  }
+
+  getAuthToken(): string | null {
+    return this.authToken;
+  }
+
+  hasAuthToken(): boolean {
+    return Boolean(this.authToken);
   }
 
   getBaseUrl(): string {
@@ -74,6 +87,10 @@ class ApiService {
     }
 
     const headers = new Headers(init?.headers || {});
+
+    if (this.authToken && !headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${this.authToken}`);
+    }
 
     // For POST/PUT requests with body, ensure Content-Type is set
     if (!isGet && !headers.has('Content-Type') && typeof init?.body === 'string') {
@@ -265,6 +282,9 @@ class ApiService {
     const user = json.data || json.user || json;
     if (!user || !user.id) {
       throw new Error('User profile data missing in response');
+    }
+    if (typeof json.token === 'string' && json.token) {
+      this.setAuthToken(json.token);
     }
     return user;
   }
@@ -517,6 +537,41 @@ class ApiService {
       console.warn('[ApiService] Image upload to backend failed, using fallback:', e);
       return null;
     }
+  }
+
+  // Admin-Only Protected MJClass Book
+  async getMjClassBook(forceRefresh = false): Promise<{
+    chapters: Array<{
+      chapterNumber: number;
+      volume: 'intro' | 'class1' | 'class2' | 'appendix';
+      titleTamil: string;
+      titleEnglish: string;
+      startPageIndex: number;
+    }>;
+    pages: Array<{
+      id: string;
+      pageNumber: number;
+      chapterNumber?: number;
+      volume: 'intro' | 'class1' | 'class2' | 'appendix';
+      sectionTag: string;
+      titleTamil: string;
+      titleEnglish?: string;
+      kind: any;
+      htmlContent: string;
+    }>;
+  }> {
+    const url = new URL(`${this.baseUrl}/mjclass/book`, window.location.origin);
+    if (forceRefresh) {
+      url.searchParams.set('refresh', '1');
+    }
+    const res = await this.fetchWithAntiCache(url.toString());
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.success === false) {
+      const error = new Error(json.error || `HTTP error ${res.status}`) as Error & { status?: number };
+      error.status = res.status;
+      throw error;
+    }
+    return json.data;
   }
 
   // Stats

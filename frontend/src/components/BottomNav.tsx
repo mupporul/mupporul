@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Lightbulb, ClipboardList, HelpCircle, BookOpen, User, BarChart3, PlusCircle } from 'lucide-react';
+import { Home, Lightbulb, ClipboardList, HelpCircle, BookOpen, GraduationCap, User, BarChart3, PlusCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const BottomNav: React.FC = () => {
@@ -126,6 +126,23 @@ export const BottomNav: React.FC = () => {
             <span className="w-6 h-0.5 bg-[#f5a623] rounded-full absolute bottom-0" />
           )}
         </button>
+
+        {/* Admin-Only MJClass Interactive Book Tab */}
+        {currentUser.role === 'admin' && (
+          <button
+            onClick={() => setActiveTab('mjclass')}
+            className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all cursor-pointer relative ${
+              activeTab === 'mjclass' ? 'text-[#f5a623]' : 'text-gray-400 hover:text-gray-200'
+            }`}
+            title="MJClass (Admin Only)"
+          >
+            <GraduationCap className="w-5 h-5 mb-0.5 shrink-0" />
+            <span className="text-[10px] sm:text-[11px] font-semibold tracking-tight truncate max-w-full text-center">MJClass</span>
+            {activeTab === 'mjclass' && (
+              <span className="w-6 h-0.5 bg-[#f5a623] rounded-full absolute bottom-0" />
+            )}
+          </button>
+        )}
 
         {/* Admin Dashboard Analytics Tab */}
         {currentUser.role === 'admin' && (

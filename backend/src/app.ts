@@ -8,18 +8,45 @@ import { uploadRouter } from './routes/upload.js';
 import { deitiesRouter } from './routes/deities.js';
 import { solutionTagsRouter } from './routes/solutionTags.js';
 import { naamaVilakkamRouter } from './routes/naamaVilakkam.js';
+import { mjclassRouter } from './routes/mjclass.js';
+
+function isAllowedOrigin(origin: string | undefined): boolean {
+  if (!origin) return true; // Same-origin, server-to-server, and integration test requests
+  const extraOrigins = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  if (process.env.APP_URL) {
+    extraOrigins.push(process.env.APP_URL.trim().replace(/\/$/, ''));
+  }
+
+  const normalized = origin.replace(/\/$/, '');
+  if (extraOrigins.includes(normalized)) return true;
+  if (normalized === 'https://mupporul.github.io') return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.run\.app$/.test(normalized)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(normalized)) return true;
+  return false;
+}
 
 export function createBackendApp(): Express {
   const app = express();
 
-  // Middleware - Allow all CORS origins, methods, and headers
-  app.use(cors({
-    origin: '*', // Allows GitHub Pages, local dev, Vercel, Netlify
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  const corsOptions: cors.CorsOptions = {
+    origin: (origin, callback) => {
+      if (isAllowedOrigin(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('CORS origin not allowed'));
+      }
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control', 'Pragma', 'Expires', 'X-Requested-With', 'Accept'],
     exposedHeaders: ['Cache-Control', 'Pragma', 'Expires'],
-  }));
-  app.options('*', cors());
+  };
+
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
 
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -39,6 +66,7 @@ export function createBackendApp(): Express {
   app.use('/api/deities', deitiesRouter);
   app.use('/api/solution-tags', solutionTagsRouter);
   app.use('/api/naama-vilakkam', naamaVilakkamRouter);
+  app.use('/api/mjclass', mjclassRouter);
   app.use('/api/upload', uploadRouter);
   app.use('/api', metaRouter);
 

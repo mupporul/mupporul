@@ -7,6 +7,7 @@ import { SolutionTab } from './components/SolutionTab';
 import { ReviewTab } from './components/ReviewTab';
 import { QuizTab } from './components/QuizTab';
 import { NaamaVilakkamTab } from './components/NaamaVilakkamTab';
+import { MjClassTab } from './components/mjclass/MjClassTab';
 import { AddEditNaamaModal } from './components/AddEditNaamaModal';
 import { ProfileTab } from './components/ProfileTab';
 import { AdminAnalytics } from './components/AdminAnalytics';
@@ -29,6 +30,8 @@ const MainAppContent: React.FC = () => {
     if (activeTab === 'review' && !isContributorOrAdmin) {
       setActiveTab('temples');
     } else if (activeTab === 'analytics' && currentUser.role !== 'admin') {
+      setActiveTab('temples');
+    } else if (activeTab === 'mjclass' && currentUser.role !== 'admin') {
       setActiveTab('temples');
     } else if (activeTab === 'naama_vilakkam' && !naamaVilakkamEnabled) {
       setActiveTab('temples');
@@ -88,6 +91,9 @@ const MainAppContent: React.FC = () => {
               {activeTab === 'quiz' && <QuizTab />}
               {activeTab === 'naama_vilakkam' && naamaVilakkamEnabled && (
                 <NaamaVilakkamTab />
+              )}
+              {activeTab === 'mjclass' && currentUser.role === 'admin' && (
+                <MjClassTab />
               )}
               {activeTab === 'profile' && (
                 <div className="flex-1 overflow-y-auto no-scrollbar pb-6">
