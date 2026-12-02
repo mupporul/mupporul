@@ -35,6 +35,28 @@ const SOUTH_INDIAN_RASI: RasiCell[] = [
   { id: 'kanni', nameTa: 'கன்னி', lordId: 'mercury', lordTa: 'புதன்', gridArea: '4 / 4' },
 ];
 
+const RASI_CLOCKWISE_IDS = [
+  'mesham',
+  'rishabam',
+  'mithunam',
+  'kadagam',
+  'simmam',
+  'kanni',
+  'thulam',
+  'viruchigam',
+  'dhanusu',
+  'makaram',
+  'kumbam',
+  'meenam',
+] as const;
+
+const getBhavaNumFromLagna = (rasiId: string, lagnaId: string): number => {
+  const rIdx = RASI_CLOCKWISE_IDS.indexOf(rasiId as (typeof RASI_CLOCKWISE_IDS)[number]);
+  const lIdx = RASI_CLOCKWISE_IDS.indexOf(lagnaId as (typeof RASI_CLOCKWISE_IDS)[number]);
+  if (rIdx === -1 || lIdx === -1) return 1;
+  return ((rIdx - lIdx + 12) % 12) + 1;
+};
+
 const RasiOwnershipWidget: React.FC = () => {
   const [selectedLord, setSelectedLord] = useState<RasiCell['lordId']>('mars');
 
@@ -338,6 +360,35 @@ const PlanetaryBottlesWidget: React.FC = () => {
 const RahuKetuAxisWidget: React.FC = () => {
   const [mode, setMode] = useState<'rules' | 'solo' | 'family'>('rules');
 
+  const getAxisCellMeta = (cellId: string) => {
+    if (mode === 'rules') {
+      if (cellId === 'rishabam') return { style: 'bg-[#1E3A8A] text-white border-[#172554]', badge: 'ராகு (அச்சு)' };
+      if (cellId === 'viruchigam') return { style: 'bg-[#1E3A8A] text-white border-[#172554]', badge: 'கேது (அச்சு)' };
+      if (cellId === 'mesham') return { style: 'bg-[#047857] text-white border-[#065F46]', badge: 'ஆட்சி செவ்வாய்!' };
+      if (['mithunam', 'kadagam', 'simmam'].includes(cellId))
+        return { style: 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]', badge: 'வலது பக்கம் (3)' };
+      if (['dhanusu', 'makaram', 'kumbam'].includes(cellId))
+        return { style: 'bg-[#FFEDD5] text-[#9A3412] border-[#FDBA74]', badge: 'இடது பக்கம் (3)' };
+    } else if (mode === 'solo') {
+      if (cellId === 'rishabam') return { style: 'bg-[#1E3A8A] text-white border-[#172554]', badge: 'ராகு (அச்சு)' };
+      if (cellId === 'viruchigam') return { style: 'bg-[#1E3A8A] text-white border-[#172554]', badge: 'கேது (அச்சு)' };
+      if (['mithunam', 'kadagam', 'simmam', 'kanni', 'thulam'].includes(cellId))
+        return { style: 'bg-[#FFEDD5] text-[#9A3412] border-[#FDBA74]', badge: 'கூட்ட நெரிசல்' };
+      if (cellId === 'dhanusu')
+        return { style: 'bg-[#047857] text-white border-[#065F46] shadow-sm scale-[1.03]', badge: 'தனி · 100%!' };
+    } else {
+      if (cellId === 'rishabam') return { style: 'bg-[#1E3A8A] text-white border-[#172554]', badge: 'ராகு' };
+      if (cellId === 'viruchigam') return { style: 'bg-[#1E3A8A] text-white border-[#172554]', badge: 'கேது' };
+      if (cellId === 'dhanusu' || cellId === 'makaram')
+        return { style: 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]', badge: 'தந்தை/சகோதரர்' };
+      if (cellId === 'kumbam') return { style: 'bg-[#B45309] text-white border-[#78350F]', badge: 'குரு+சந்திரன்' };
+      if (cellId === 'simmam') return { style: 'bg-[#FFEDD5] text-[#9A3412] border-[#FDBA74]', badge: 'தாய்/சகோதரி' };
+      if (cellId === 'thulam')
+        return { style: 'bg-[#047857] text-white border-[#065F46]', badge: '7-ம் வீடு (மனைவி)' };
+    }
+    return { style: 'bg-[#FFFBF2] text-[#3F2E1E] border-[#DFC99E]', badge: '' };
+  };
+
   return (
     <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-1 p-1 bg-[#EFE4CC] rounded-lg w-fit">
@@ -368,6 +419,42 @@ const RahuKetuAxisWidget: React.FC = () => {
         >
           குருவின் குடும்பப் பாலம்
         </button>
+      </div>
+
+      <div className="grid grid-cols-4 grid-rows-4 gap-1.5 max-w-sm mx-auto aspect-square bg-[#E8D8B8] p-1.5 rounded-xl border border-[#CBB182]">
+        {SOUTH_INDIAN_RASI.map((cell) => {
+          const meta = getAxisCellMeta(cell.id);
+          return (
+            <div
+              key={cell.id}
+              style={{ gridArea: cell.gridArea }}
+              className={`rounded-lg p-1 flex flex-col items-center justify-center text-center border transition-all ${meta.style}`}
+            >
+              <span className="text-[11px] font-bold leading-tight">{cell.nameTa}</span>
+              {meta.badge && <span className="text-[9px] font-semibold mt-0.5 leading-tight">{meta.badge}</span>}
+            </div>
+          );
+        })}
+
+        <div
+          style={{ gridArea: '2 / 2 / 4 / 4' }}
+          className="rounded-lg bg-[#FFF8EB] border border-dashed border-[#D6BA89] p-2.5 flex flex-col items-center justify-center text-center"
+        >
+          <p className="text-[11px] font-bold text-[#7C2D12]">
+            {mode === 'rules'
+              ? 'ராகு–கேது அச்சு · சமப் புதிர் (3 vs 3)'
+              : mode === 'solo'
+              ? 'கூட்ட நெரிசல் vs தனிமை'
+              : 'குரு + சந்திரன் 9-ம் பார்வைப் பாலம்'}
+          </p>
+          <p className="text-[10px] text-[#5C4530] mt-1 leading-snug">
+            {mode === 'rules'
+              ? 'இரு பக்கமும் சமம் (3–3) என்றால் ஆட்சி/உச்சம் உள்ள பக்கமே நேர்மறையாக வெல்லும்!'
+              : mode === 'solo'
+              ? 'அச்சுக்குள் சிக்கிய கூட்டத்தை விட வெளியே தனித்திருக்கும் கிரகமே நொடியில் பலன் தரும்!'
+              : '7-ஆம் வீட்டை குரு+சந்திரன் பார்ப்பதால் மனைவி அழகுராணி இரு பக்கத்தையும் இணைத்தார்!'}
+          </p>
+        </div>
       </div>
 
       {mode === 'rules' && (
@@ -845,6 +932,9 @@ const Class1QuizWidget: React.FC = () => {
 
 const SaniLagnaLensWidget: React.FC = () => {
   const [tab, setTab] = useState<'ashtama' | 'ezharai' | 'debt'>('ashtama');
+  const [baseRasiId, setBaseRasiId] = useState<string>('mesham');
+
+  const baseCell = SOUTH_INDIAN_RASI.find((r) => r.id === baseRasiId) ?? SOUTH_INDIAN_RASI[1];
 
   return (
     <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
@@ -868,6 +958,82 @@ const SaniLagnaLensWidget: React.FC = () => {
           </button>
         ))}
       </div>
+
+      {(tab === 'ashtama' || tab === 'ezharai') && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-[#6F4E28]">
+            {tab === 'ashtama'
+              ? 'ஏதேனும் ஒரு கட்டத்தைத் தொட்டு லக்னமாக மாற்றவும் (8-ல் சனி + 3/7/10 பார்வைகள்):'
+              : 'ஏதேனும் ஒரு கட்டத்தைத் தொட்டு சந்திர ராசியாக மாற்றவும் (12, 1, 2 ஏழரை சனி):'}
+          </p>
+          <div className="grid grid-cols-4 grid-rows-4 gap-1.5 max-w-sm mx-auto aspect-square bg-[#E8D8B8] p-1.5 rounded-xl border border-[#CBB182]">
+            {SOUTH_INDIAN_RASI.map((cell) => {
+              const bhava = getBhavaNumFromLagna(cell.id, baseRasiId);
+              let style = 'bg-[#FFFBF2] text-[#3F2E1E] border-[#DFC99E] hover:bg-[#FEF3C7]';
+              let badge = `${bhava}-ம் வீடு`;
+
+              if (tab === 'ashtama') {
+                if (bhava === 1) {
+                  style = 'bg-[#B45309] text-white border-[#78350F] shadow-sm scale-[1.03]';
+                  badge = '1 · லக்னம்';
+                } else if (bhava === 8) {
+                  style = 'bg-[#1E3A8A] text-white border-[#172554] shadow-sm';
+                  badge = '8 · அஷ்டம சனி';
+                } else if (bhava === 2) {
+                  style = 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]';
+                  badge = '2 · தனம் (7-பார்வை)';
+                } else if (bhava === 5) {
+                  style = 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]';
+                  badge = '5 · புத்தி (10-பார்வை)';
+                } else if (bhava === 10) {
+                  style = 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]';
+                  badge = '10 · தொழில் (3-பார்வை)';
+                }
+              } else {
+                if (bhava === 1) {
+                  style = 'bg-[#1E3A8A] text-white border-[#172554] shadow-sm scale-[1.03]';
+                  badge = '1 · ஜென்ம சனி';
+                } else if (bhava === 12) {
+                  style = 'bg-[#D97706] text-white border-[#92400E]';
+                  badge = '12 · விரய சனி';
+                } else if (bhava === 2) {
+                  style = 'bg-[#D97706] text-white border-[#92400E]';
+                  badge = '2 · பாத சனி';
+                }
+              }
+
+              return (
+                <button
+                  key={cell.id}
+                  type="button"
+                  onClick={() => setBaseRasiId(cell.id)}
+                  style={{ gridArea: cell.gridArea }}
+                  className={`rounded-lg p-1 flex flex-col items-center justify-center text-center transition-all cursor-pointer border ${style}`}
+                >
+                  <span className="text-[11px] font-bold leading-tight">{cell.nameTa}</span>
+                  <span className="text-[9px] font-semibold mt-0.5 leading-tight opacity-90">{badge}</span>
+                </button>
+              );
+            })}
+
+            <div
+              style={{ gridArea: '2 / 2 / 4 / 4' }}
+              className="rounded-lg bg-[#FFF8EB] border border-dashed border-[#D6BA89] p-2.5 flex flex-col items-center justify-center text-center"
+            >
+              <p className="text-[11px] font-bold text-[#1E3A8A]">
+                {tab === 'ashtama'
+                  ? `${baseCell.nameTa} லக்னம் · அஷ்டம சனி`
+                  : `${baseCell.nameTa} ராசி · ஏழரை சனி`}
+              </p>
+              <p className="text-[10px] text-[#5C4530] mt-1 leading-snug">
+                {tab === 'ashtama'
+                  ? '8-ல் சனி அமர்ந்து 2 (பணம்), 5 (புத்தி), 10 (தொழில்) ஆகிய 3 வீடுகளையும் பார்வை செய்கிறார்!'
+                  : '12 (விரயம்) → 1 (ஜென்மம்) → 2 (பாதம்) ஆகிய 3 கட்டங்களில் சனி சஞ்சரிப்பதே ஏழரை சனி!'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {tab === 'ashtama' && (
         <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
@@ -903,7 +1069,7 @@ const SaniLagnaLensWidget: React.FC = () => {
             லட்சக்கணக்கான கடன் தீரப் பரிகாரம் மட்டும் போதுமா?
           </p>
           <p>
-            • <strong>ஏல வழக்கு உண்மைச் சம்பவம்:</strong> வேலைக்குப் போகாமல் வீட்டில் உட்கார்ந்து, சொத்துகள் வழக்கு & வங்கி ஏலத்திற்குப் போன நிலையில் ஒருவர் "பரிகாரம் சொல்லுங்கள்" என்றார். ஆசிரியரின் பதில்: உங்களிடம் உள்ள மற்ற சொத்துகளைச் சரியாகப் பயன்படுத்தி, வேலை செய்து பண வரவைப் பெருக்குவதே தீர்வு!
+            • <strong>ஏல வழக்கு உண்மைச் சம்பவம்:</strong> வேலைக்குப் போகாமல் வீட்டில் உட்கார்ந்து, சொத்துகள் வழக்கு & வங்கி ஏலத்திற்குப் போன நிலையில் ஒருவர் &ldquo;பரிகாரம் சொல்லுங்கள்&rdquo; என்றார். ஆசிரியரின் பதில்: உங்களிடம் உள்ள மற்ற சொத்துகளைச் சரியாகப் பயன்படுத்தி, வேலை செய்து பண வரவைப் பெருக்குவதே தீர்வு!
           </p>
           <p>
             • <strong>சுய சோதனை:</strong> உங்கள் ஜாதகத்தில் கடந்த சனி சஞ்சாரக் காலங்களில் எப்போது முன்னேற்றம், அவமானம், நோய் அல்லது அறுவை சிகிச்சை வந்தது என ஒப்பிட்டுப் பாருங்கள்!
@@ -999,36 +1165,72 @@ const BHAVA_12_LIST: BhavaItem[] = [
 const Bhava12WheelWidget: React.FC = () => {
   const [activeNum, setActiveNum] = useState<number>(3);
   const current = BHAVA_12_LIST.find((b) => b.num === activeNum) ?? BHAVA_12_LIST[0];
+  const oppositeNum = ((activeNum + 5) % 12) + 1;
+  const currentRasiId = RASI_CLOCKWISE_IDS[activeNum - 1];
+  const currentRasi = SOUTH_INDIAN_RASI.find((r) => r.id === currentRasiId);
 
   return (
     <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
-      <p className="text-xs font-bold text-[#7C2D12]">
-        1 முதல் 12 பாவங்களில் ஒன்றைத் தொட்டு குருவின் ஆழமான விளக்கத்தைக் காண்க:
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold text-[#7C2D12]">
+          ராசி கட்டத்தில் பாவம் 1 முதல் 12-ஐத் தொட்டு குருவின் விளக்கத்தைக் காண்க:
+        </p>
+        <span className="text-xs font-semibold text-[#9A3412]">
+          {current.num}-ஆம் பாவம் · {currentRasi?.nameTa} ({currentRasi?.lordTa})
+        </span>
+      </div>
 
-      <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
-        {BHAVA_12_LIST.map((b) => {
-          const isSelected = b.num === activeNum;
+      <div className="grid grid-cols-4 grid-rows-4 gap-1.5 max-w-sm mx-auto aspect-square bg-[#E8D8B8] p-1.5 rounded-xl border border-[#CBB182]">
+        {SOUTH_INDIAN_RASI.map((cell) => {
+          const bhavaNum = getBhavaNumFromLagna(cell.id, 'mesham');
+          const bhavaInfo = BHAVA_12_LIST[bhavaNum - 1];
+          const isSelected = bhavaNum === activeNum;
+          const isOpposite = bhavaNum === oppositeNum;
+
           return (
             <button
-              key={b.num}
+              key={cell.id}
               type="button"
-              onClick={() => setActiveNum(b.num)}
-              className={`px-2 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer tabular-nums ${
+              onClick={() => setActiveNum(bhavaNum)}
+              style={{ gridArea: cell.gridArea }}
+              className={`rounded-lg p-1 flex flex-col items-center justify-center text-center transition-all cursor-pointer border ${
                 isSelected
-                  ? 'bg-[#9A3412] text-white border-[#7C2D12] shadow-xs'
-                  : 'bg-white text-[#4A3723] border-[#DFC99E] hover:bg-amber-50'
+                  ? 'bg-[#B45309] text-white border-[#78350F] shadow-sm scale-[1.03]'
+                  : isOpposite
+                  ? 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]'
+                  : 'bg-[#FFFBF2] text-[#3F2E1E] border-[#DFC99E] hover:bg-[#FEF3C7]'
               }`}
             >
-              பாவம் {b.num}
+              <span className="text-[11px] font-bold leading-tight tabular-nums">
+                {bhavaNum}. {cell.nameTa}
+              </span>
+              <span
+                className={`text-[9px] mt-0.5 leading-tight line-clamp-1 ${
+                  isSelected ? 'text-amber-100' : 'text-[#8C6D46]'
+                }`}
+              >
+                {bhavaInfo?.nameTa.split(' ')[0]}
+              </span>
             </button>
           );
         })}
+
+        <div
+          style={{ gridArea: '2 / 2 / 4 / 4' }}
+          className="rounded-lg bg-[#FFF8EB] border border-dashed border-[#D6BA89] p-2.5 flex flex-col items-center justify-center text-center"
+        >
+          <p className="text-[11px] font-bold text-[#7C2D12]">
+            {current.num}-ஆம் பாவம் · {current.nameTa}
+          </p>
+          <p className="text-[10px] text-[#5C4530] mt-1 leading-snug line-clamp-4">
+            {current.coreTa}
+          </p>
+        </div>
       </div>
 
       <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-1.5 text-xs">
         <p className="font-bold text-[#9A3412]">
-          {current.num}-ஆம் பாவம் · {current.nameTa}
+          {current.num}-ஆம் பாவம் · {current.nameTa} ({currentRasi?.nameTa})
         </p>
         <p className="text-[#4A3723] leading-relaxed">
           <strong>அடிப்படை:</strong> {current.coreTa}
@@ -1367,6 +1569,74 @@ const BhavaNameCluesWidget: React.FC = () => {
         ))}
       </div>
 
+      {(tab === 'bhava12' || tab === 'bhava9645') && (
+        <div className="grid grid-cols-4 grid-rows-4 gap-1.5 max-w-sm mx-auto aspect-square bg-[#E8D8B8] p-1.5 rounded-xl border border-[#CBB182]">
+          {SOUTH_INDIAN_RASI.map((cell) => {
+            const bhavaNum = getBhavaNumFromLagna(cell.id, 'mesham');
+            let style = 'bg-[#FFFBF2] text-[#3F2E1E] border-[#DFC99E]';
+            let sub = `${bhavaNum}-ம் வீடு`;
+
+            if (tab === 'bhava12') {
+              if (bhavaNum === 12) {
+                style = 'bg-[#B45309] text-white border-[#78350F] shadow-sm scale-[1.03]';
+                sub = '12 · கொடி/மாலை';
+              } else if (bhavaNum === 1) {
+                style = 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]';
+                sub = '1 · தொடக்கம்';
+              } else {
+                style = 'bg-[#FFF8EB] text-[#5C4530] border-[#DFC99E]';
+              }
+            } else {
+              if (bhavaNum === 2) {
+                style = 'bg-[#B45309] text-white border-[#78350F]';
+                sub = '2 · முகம் (சண்)';
+              } else if (bhavaNum === 6) {
+                style = 'bg-[#B45309] text-white border-[#78350F]';
+                sub = '6 · சண்முகம்';
+              } else if (bhavaNum === 4) {
+                style = 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]';
+                sub = '4 · சாரதி';
+              } else if (bhavaNum === 5) {
+                style = 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]';
+                sub = '5 · குழந்தை';
+              } else if (bhavaNum === 9) {
+                style = 'bg-[#1E3A8A] text-white border-[#172554]';
+                sub = '9 · நவநீதன்';
+              }
+            }
+
+            return (
+              <div
+                key={cell.id}
+                style={{ gridArea: cell.gridArea }}
+                className={`rounded-lg p-1 flex flex-col items-center justify-center text-center border ${style}`}
+              >
+                <span className="text-[11px] font-bold leading-tight tabular-nums">
+                  {bhavaNum}. {cell.nameTa}
+                </span>
+                <span className="text-[9px] font-semibold mt-0.5 leading-tight opacity-90">{sub}</span>
+              </div>
+            );
+          })}
+
+          <div
+            style={{ gridArea: '2 / 2 / 4 / 4' }}
+            className="rounded-lg bg-[#FFF8EB] border border-dashed border-[#D6BA89] p-2.5 flex flex-col items-center justify-center text-center"
+          >
+            <p className="text-[11px] font-bold text-[#7C2D12]">
+              {tab === 'bhava12'
+                ? 'மேஷம் (1) → மீனம் (12) · முழு வட்ட மாலை'
+                : '9, 6/2, 4, 5 பாவப் பெயர் இணைப்பு'}
+            </p>
+            <p className="text-[10px] text-[#5C4530] mt-1 leading-snug">
+              {tab === 'bhava12'
+                ? '12 ராசிகளும் வட்டமாக இணைந்து மீனத்தில் (12) முடிவதால் கொடி, சரம், மாலை பெயர்கள் அமையும்!'
+                : '2 (முகம்) ↔ 6 (ஷண்) = சண்முகம் · 4 = சாரதி · 5 = குழந்தை · 9 = நவநீதன் / நவமணி!'}
+            </p>
+          </div>
+        </div>
+      )}
+
       {tab === 'bhava12' && (
         <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
           <p className="font-bold text-[#9A3412]">
@@ -1376,7 +1646,7 @@ const BhavaNameCluesWidget: React.FC = () => {
             • <strong>கொடி · சரம் · மாலை:</strong> மேஷத்தில் தொடங்கும் ராசி சக்கரம் 12-ஆம் வீடான <strong>மீனத்தில்</strong> முடிவதால் (வட்டத்தின் முடிவு), 12 ராசிகளும் ஒன்றாக இணைந்து <strong>மலர்கொடி, பூங்கொடி, சரம், மாலை</strong> போலத் தோற்றம் தரும்!
           </p>
           <p>
-            • <strong>ஆரத்தி & ஆராதனா:</strong> நெருப்பைக் காட்டி வழிபடுவதால் நெருப்பு + "தீ" ஒலி = <strong>செவ்வாய்</strong> + 12-ஆம் பாவம்.
+            • <strong>ஆரத்தி & ஆராதனா:</strong> நெருப்பைக் காட்டி வழிபடுவதால் நெருப்பு + &ldquo;தீ&rdquo; ஒலி = <strong>செவ்வாய்</strong> + 12-ஆம் பாவம்.
           </p>
           <p>
             • <strong>மந்திரா:</strong> தனியாக அமர்ந்து செய்யும் மந்திர உபாசனை = <strong>குரு</strong> + 12-ஆம் பாவ ஜபம்/தியானம். <strong>பன்னீர், கை, பெருமாள்</strong> போன்றவையும் 12-இல் பொருந்தின!
@@ -1390,13 +1660,13 @@ const BhavaNameCluesWidget: React.FC = () => {
             பாவங்களும் கிரகங்களும் இணைந்து தரும் பெயர்கள்:
           </p>
           <p>
-            • <strong>நவநீதன்:</strong> "நவம்" = 9! 9-ஆம் அதிபதி அல்லது 9-ல் <strong>புதன்</strong> (பெருமாள் பெயர்) இருப்பின் வரலாம்.
+            • <strong>நவநீதன்:</strong> &ldquo;நவம்&rdquo; = 9! 9-ஆம் அதிபதி அல்லது 9-ல் <strong>புதன்</strong> (பெருமாள் பெயர்) இருப்பின் வரலாம்.
           </p>
           <p>
-            • <strong>சண்முகம் / ஆறுமுகம்:</strong> முகம் = <strong>2-ஆம் பாவம்</strong>; "ஷண்" = <strong>6</strong>! 6-ஆம் அதிபதி 2-இல் அல்லது 2-ஆம் அதிபதி 6-இல் இருந்தால் வரலாம்.
+            • <strong>சண்முகம் / ஆறுமுகம்:</strong> முகம் = <strong>2-ஆம் பாவம்</strong>; &ldquo;ஷண்&rdquo; = <strong>6</strong>! 6-ஆம் அதிபதி 2-இல் அல்லது 2-ஆம் அதிபதி 6-இல் இருந்தால் வரலாம்.
           </p>
           <p>
-            • <strong>நவமணி:</strong> பையனின் 9-ஆம் வீட்டில் <strong>செவ்வாய் + சனி</strong> ("மணி") இருந்தால் காதலி பெயர் "நவமணி"!
+            • <strong>நவமணி:</strong> பையனின் 9-ஆம் வீட்டில் <strong>செவ்வாய் + சனி</strong> (&ldquo;மணி&rdquo;) இருந்தால் காதலி பெயர் &ldquo;நவமணி&rdquo;!
           </p>
           <p>
             • <strong>சாரதி & குழந்தை:</strong> <strong>சாரதி</strong> = தேரோட்டி/வாகனம் (4-ஆம் பாவம்); <strong>குழந்தை</strong> = குரு காரகம் + 5-ஆம் பாவம்!
@@ -1413,7 +1683,7 @@ const BhavaNameCluesWidget: React.FC = () => {
             • <strong>சிம்மம் ரங்கநாதன் & லீக் வீடியோ:</strong> ALP ஆசிரியருக்குப் பதில் செக்ரட்டரி அம்மா வகுப்புக்கு வந்ததும் சட்டையின்றி கேமரா ஆன் ஆகிச் சிக்கியது; வகுப்பை ரெக்கார்ட் செய்தவர் தவறுதலாக நம்ம குரூப்பிலேயே அனுப்பியது — <strong>நம் கிரகம் பலமாக இருந்தால் மறைக்கப்பட்ட உண்மை தானே வெளிவரும்!</strong>
           </p>
           <p>
-            • <strong>சிரிப்பு பரிகாரங்கள்:</strong> "ஆற்றைத் தாண்டினால் 7 (கல்யாணம்) வரும் — தவறி 8 வந்தால் ஆயுள்/கடன்!" & கணவன்–மனைவி சண்டைக்கு <strong>Feviquick + பாக்கெட் திருக்குறள்</strong>! ("பெயரியல் ஜோதிடம்னு பேர் மட்டும்தான் வச்சிருக்காங்க — உண்மை இங்கதான் வரும்!")
+            • <strong>சிரிப்பு பரிகாரங்கள்:</strong> &ldquo;ஆற்றைத் தாண்டினால் 7 (கல்யாணம்) வரும் — தவறி 8 வந்தால் ஆயுள்/கடன்!&rdquo; &amp; கணவன்–மனைவி சண்டைக்கு <strong>Feviquick + பாக்கெட் திருக்குறள்</strong>! (&ldquo;பெயரியல் ஜோதிடம்னு பேர் மட்டும்தான் வச்சிருக்காங்க — உண்மை இங்கதான் வரும்!&rdquo;)
           </p>
         </div>
       )}
@@ -1536,6 +1806,41 @@ const RahuKetuNamesWidget: React.FC = () => {
         })}
       </div>
 
+      {current?.category === 'debate' && (
+        <div className="grid grid-cols-4 grid-rows-4 gap-1.5 max-w-sm mx-auto aspect-square bg-[#E8D8B8] p-1.5 rounded-xl border border-[#CBB182]">
+          {SOUTH_INDIAN_RASI.map((cell) => {
+            const isDhanusu = cell.id === 'dhanusu';
+            const isMithunam = cell.id === 'mithunam';
+            return (
+              <div
+                key={cell.id}
+                style={{ gridArea: cell.gridArea }}
+                className={`rounded-lg p-1 flex flex-col items-center justify-center text-center border ${
+                  isDhanusu
+                    ? 'bg-[#B45309] text-white border-[#78350F] shadow-sm scale-[1.03]'
+                    : isMithunam
+                    ? 'bg-[#1E3A8A] text-white border-[#172554] shadow-sm scale-[1.03]'
+                    : 'bg-[#FFFBF2] text-[#3F2E1E] border-[#DFC99E]'
+                }`}
+              >
+                <span className="text-[11px] font-bold leading-tight">{cell.nameTa}</span>
+                {isDhanusu && <span className="text-[9px] font-semibold mt-0.5 leading-tight">கோதண்ட ராமர்</span>}
+                {isMithunam && <span className="text-[9px] font-semibold mt-0.5 leading-tight">நேரெதிர் 7-ம் வீடு</span>}
+              </div>
+            );
+          })}
+          <div
+            style={{ gridArea: '2 / 2 / 4 / 4' }}
+            className="rounded-lg bg-[#FFF8EB] border border-dashed border-[#D6BA89] p-2.5 flex flex-col items-center justify-center text-center"
+          >
+            <p className="text-[11px] font-bold text-[#7C2D12]">தனுசு ↔ மிதுனம்</p>
+            <p className="text-[10px] text-[#5C4530] mt-1 leading-snug">
+              கோதண்ட ராமர் (தனுசு) நேரெதிர் 7-ம் வீடான மிதுனத்தைப் பார்ப்பதால் ராமர்–சீதா–லட்சுமணன் இணைகிறார்கள்!
+            </p>
+          </div>
+        </div>
+      )}
+
       {current && (
         <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-1">
           <p className="text-xs text-[#7C5F3B]">
@@ -1562,6 +1867,7 @@ const PLANET_LANGUAGES: { planet: string; language: string; reason: string }[] =
 
 const VakyamVsThirukkanidhamWidget: React.FC = () => {
   const [tab, setTab] = useState<'vijayawada' | 'subramani' | 'languages'>('vijayawada');
+  const [softwareMode, setSoftwareMode] = useState<'vakyam' | 'thirukkanidham'>('vakyam');
 
   return (
     <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
@@ -1587,42 +1893,155 @@ const VakyamVsThirukkanidhamWidget: React.FC = () => {
       </div>
 
       {tab === 'vijayawada' && (
-        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
-          <p className="font-bold text-[#1E3A8A]">
-            நேரடி வகுப்புச் சோதனை: 25-12-1941 · இரவு 8:30 PM · விஜயவாடா (கடக லக்னம்)
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="rounded-lg bg-[#FEF3C7]/60 border border-[#E5CFA3] p-2.5">
-              <p className="font-bold text-[#9A3412]">வாக்கியம் (Vakyam)</p>
-              <p>நட்சத்திரம்: பூரட்டாதி 3-ஆம் பாதம்</p>
-              <p>சனி பெயர்ச்சி: மார்ச் 3 வரை கும்ப பலன் → பிறகே மீனம்!</p>
-            </div>
-            <div className="rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] p-2.5">
-              <p className="font-bold text-[#1E3A8A]">திருக்கணிதம் (1941 vs 1942)</p>
-              <p>நட்சத்திரம்: உத்திரட்டாதி 3 (1942 தவறில் பூசம் 3)</p>
-              <p>சனி இருப்பு: 6 வரு 0 மா 17 நா · ராகு தசை கேது புக்தி!</p>
+        <div className="space-y-3">
+          <div className="grid grid-cols-4 grid-rows-4 gap-1.5 max-w-sm mx-auto aspect-square bg-[#E8D8B8] p-1.5 rounded-xl border border-[#CBB182]">
+            {SOUTH_INDIAN_RASI.map((cell) => {
+              const isKadagam = cell.id === 'kadagam';
+              const isKumbam = cell.id === 'kumbam';
+              const isMeenam = cell.id === 'meenam';
+              return (
+                <div
+                  key={cell.id}
+                  style={{ gridArea: cell.gridArea }}
+                  className={`rounded-lg p-1 flex flex-col items-center justify-center text-center border ${
+                    isKadagam
+                      ? 'bg-[#B45309] text-white border-[#78350F] shadow-sm scale-[1.03]'
+                      : isKumbam
+                      ? 'bg-[#FEF3C7] text-[#78350F] border-[#D97706]'
+                      : isMeenam
+                      ? 'bg-[#1E3A8A] text-white border-[#172554]'
+                      : 'bg-[#FFFBF2] text-[#3F2E1E] border-[#DFC99E]'
+                  }`}
+                >
+                  <span className="text-[11px] font-bold leading-tight">{cell.nameTa}</span>
+                  {isKadagam && <span className="text-[9px] font-semibold mt-0.5 leading-tight">லக்னம்</span>}
+                  {isKumbam && <span className="text-[9px] font-semibold mt-0.5 leading-tight">சனி (மார்ச் 3 வரை)</span>}
+                  {isMeenam && <span className="text-[9px] font-semibold mt-0.5 leading-tight">பெயர்ச்சி · 9</span>}
+                </div>
+              );
+            })}
+            <div
+              style={{ gridArea: '2 / 2 / 4 / 4' }}
+              className="rounded-lg bg-[#FFF8EB] border border-dashed border-[#D6BA89] p-2.5 flex flex-col items-center justify-center text-center"
+            >
+              <p className="text-[11px] font-bold text-[#1E3A8A]">25-12-1941 · கடக லக்னம்</p>
+              <p className="text-[10px] text-[#5C4530] mt-1 leading-snug">
+                வாக்கியத்தில் மார்ச் 3 வரை சனி கும்பத்திலேயே இருப்பார்; அதன் பிறகே மீனம் (9-ம் வீடு) செல்வார்!
+              </p>
             </div>
           </div>
-          <p>
-            • <strong>24 மணி நேர வித்தியாசம் & 2–3 வருட இருப்பு மாற்றம்:</strong> குருவின் மனைவி ஜாதகத்திலேயே 2 வருடம் 8 மாதம் வித்தியாசம்; ஒரு மாணவருக்கு உத்திரட்டாதியிலிருந்து புனர்பூசத்திற்கே மாறியது!
-          </p>
+
+          <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+            <p className="font-bold text-[#1E3A8A]">
+              நேரடி வகுப்புச் சோதனை: 25-12-1941 · இரவு 8:30 PM · விஜயவாடா (கடக லக்னம்)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="rounded-lg bg-[#FEF3C7]/60 border border-[#E5CFA3] p-2.5">
+                <p className="font-bold text-[#9A3412]">வாக்கியம் (Vakyam)</p>
+                <p>நட்சத்திரம்: பூரட்டாதி 3-ஆம் பாதம்</p>
+                <p>சனி பெயர்ச்சி: மார்ச் 3 வரை கும்ப பலன் → பிறகே மீனம்!</p>
+              </div>
+              <div className="rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] p-2.5">
+                <p className="font-bold text-[#1E3A8A]">திருக்கணிதம் (1941 vs 1942)</p>
+                <p>நட்சத்திரம்: உத்திரட்டாதி 3 (1942 தவறில் பூசம் 3)</p>
+                <p>சனி இருப்பு: 6 வரு 0 மா 17 நா · ராகு தசை கேது புக்தி!</p>
+              </div>
+            </div>
+            <p>
+              • <strong>24 மணி நேர வித்தியாசம் & 2–3 வருட இருப்பு மாற்றம்:</strong> குருவின் மனைவி ஜாதகத்திலேயே 2 வருடம் 8 மாதம் வித்தியாசம்; ஒரு மாணவருக்கு உத்திரட்டாதியிலிருந்து புனர்பூசத்திற்கே மாறியது!
+            </p>
+          </div>
         </div>
       )}
 
       {tab === 'subramani' && (
-        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
-          <p className="font-bold text-[#9A3412]">
-            திருக்கணிதம் இலவசம் vs வாக்கியம் பணம் · எதை எடுப்பது?
-          </p>
-          <p>
-            • <strong>பஞ்சாங்க அரசியல்:</strong> பதிப்பகக் காப்புரிமை (Copyright) வழக்கைத் தவிர்க்க 13°→14°→12°, 4:32→4:37 என மாற்றி "சதீஷ் லகிரி / ராதா" எனப் பெயரிடுகிறார்கள்!
-          </p>
-          <p>
-            • <strong>தந்தை "சுப்பிரமணி" சோதனை:</strong> 9-ஆம் வீட்டில் செவ்வாய்+சனி ("மணி" → சுப்பிரமணி) வர வேண்டும். வாக்கியத்தில் 9-இல் இணைந்து, திருக்கணிதத்தில் 9-சனி 10-செவ்வாய் எனப் பிரிந்தால் <strong>அப்பா பெயருக்குப் பொருந்தும் சாப்ட்வேரையே எடுங்கள்</strong> — இரண்டு சாப்ட்வேரும் வைத்திருக்க வேண்டும்!
-          </p>
-          <p>
-            • <strong>தசாபுத்தி ஏன் வேண்டாம்?</strong> வசந்தன் ஐயா 8 ஆண்டுகள் (17 பேட்ச்) தசை பார்க்கவே இல்லை; "யோக தசை / அவயோக தசை" என்பதெல்லாம் வெறும் வாதமே — பலன் சரியாகச் சொன்னால் குருவின் <strong>50%+ கிளையண்ட்கள் Repeaters!</strong>
-          </p>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <span className="text-xs font-bold text-[#7C2D12]">
+              கட்டத்தில் &ldquo;சுப்பிரமணி&rdquo; பெயர் சோதனை:
+            </span>
+            <div className="flex items-center gap-1 p-1 bg-[#EFE4CC] rounded-lg">
+              <button
+                type="button"
+                onClick={() => setSoftwareMode('vakyam')}
+                className={`px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                  softwareMode === 'vakyam' ? 'bg-[#047857] text-white' : 'text-[#4B3826]'
+                }`}
+              >
+                வாக்கியம் (பொருந்தும் ✓)
+              </button>
+              <button
+                type="button"
+                onClick={() => setSoftwareMode('thirukkanidham')}
+                className={`px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                  softwareMode === 'thirukkanidham' ? 'bg-[#9A3412] text-white' : 'text-[#4B3826]'
+                }`}
+              >
+                திருக்கணிதம் (பிரிவு)
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 grid-rows-4 gap-1.5 max-w-sm mx-auto aspect-square bg-[#E8D8B8] p-1.5 rounded-xl border border-[#CBB182]">
+            {SOUTH_INDIAN_RASI.map((cell) => {
+              const bhavaNum = getBhavaNumFromLagna(cell.id, 'kadagam');
+              let style = 'bg-[#FFFBF2] text-[#3F2E1E] border-[#DFC99E]';
+              let badge = `${bhavaNum}`;
+
+              if (bhavaNum === 1) {
+                style = 'bg-[#B45309] text-white border-[#78350F]';
+                badge = '1 · லக்னம்';
+              } else if (softwareMode === 'vakyam' && bhavaNum === 9) {
+                style = 'bg-[#047857] text-white border-[#065F46] shadow-sm scale-[1.03]';
+                badge = '9 · செவ்+சனி ✓';
+              } else if (softwareMode === 'thirukkanidham' && bhavaNum === 9) {
+                style = 'bg-[#1E3A8A] text-white border-[#172554]';
+                badge = '9 · சனி மட்டும்';
+              } else if (softwareMode === 'thirukkanidham' && bhavaNum === 10) {
+                style = 'bg-[#D97706] text-white border-[#92400E]';
+                badge = '10 · செவ்வாய்';
+              }
+
+              return (
+                <div
+                  key={cell.id}
+                  style={{ gridArea: cell.gridArea }}
+                  className={`rounded-lg p-1 flex flex-col items-center justify-center text-center border transition-all ${style}`}
+                >
+                  <span className="text-[11px] font-bold leading-tight">{cell.nameTa}</span>
+                  <span className="text-[9px] font-semibold mt-0.5 leading-tight opacity-90">{badge}</span>
+                </div>
+              );
+            })}
+            <div
+              style={{ gridArea: '2 / 2 / 4 / 4' }}
+              className="rounded-lg bg-[#FFF8EB] border border-dashed border-[#D6BA89] p-2.5 flex flex-col items-center justify-center text-center"
+            >
+              <p className="text-[11px] font-bold text-[#7C2D12]">
+                {softwareMode === 'vakyam' ? 'வாக்கியம்: 9-ல் செவ்வாய் + சனி' : 'திருக்கணிதம்: 9-ல் சனி · 10-ல் செவ்'}
+              </p>
+              <p className="text-[10px] text-[#5C4530] mt-1 leading-snug">
+                {softwareMode === 'vakyam'
+                  ? 'தந்தை ஸ்தானத்தில் (9) செவ்வாய் + சனி இணைவதால் அப்பா பெயர் "சுப்பிரமணி" சரியாகப் பொருந்துகிறது!'
+                  : 'செவ்வாயும் சனியும் 9 & 10 எனப் பிரிந்தால், நிஜ பெயர் பொருந்தும் கட்டத்தையே எடுக்க வேண்டும்!'}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+            <p className="font-bold text-[#9A3412]">
+              திருக்கணிதம் இலவசம் vs வாக்கியம் பணம் · எதை எடுப்பது?
+            </p>
+            <p>
+              • <strong>பஞ்சாங்க அரசியல்:</strong> பதிப்பகக் காப்புரிமை (Copyright) வழக்கைத் தவிர்க்க 13°→14°→12°, 4:32→4:37 என மாற்றி &ldquo;சதீஷ் லகிரி / ராதா&rdquo; எனப் பெயரிடுகிறார்கள்!
+            </p>
+            <p>
+              • <strong>தந்தை &ldquo;சுப்பிரமணி&rdquo; சோதனை:</strong> 9-ஆம் வீட்டில் செவ்வாய்+சனி (&ldquo;மணி&rdquo; → சுப்பிரமணி) வர வேண்டும். வாக்கியத்தில் 9-இல் இணைந்து, திருக்கணிதத்தில் 9-சனி 10-செவ்வாய் எனப் பிரிந்தால் <strong>அப்பா பெயருக்குப் பொருந்தும் சாப்ட்வேரையே எடுங்கள்</strong> — இரண்டு சாப்ட்வேரும் வைத்திருக்க வேண்டும்!
+            </p>
+            <p>
+              • <strong>தசாபுத்தி ஏன் வேண்டாம்?</strong> வசந்தன் ஐயா 8 ஆண்டுகள் (17 பேட்ச்) தசை பார்க்கவே இல்லை; &ldquo;யோக தசை / அவயோக தசை&rdquo; என்பதெல்லாம் வெறும் வாதமே — பலன் சரியாகச் சொன்னால் குருவின் <strong>50%+ கிளையண்ட்கள் Repeaters!</strong>
+            </p>
+          </div>
         </div>
       )}
 
@@ -1642,7 +2061,7 @@ const VakyamVsThirukkanidhamWidget: React.FC = () => {
             ))}
           </div>
           <div className="rounded-lg bg-white border border-[#DFC99E] p-2.5 text-xs text-[#3F2E1E]">
-            <strong>வசந்தன் ஐயாவின் "குஜராத்" சூத்திரம்:</strong> <strong>குஜன்</strong> (செவ்வாய்) + <strong>ராத்திரி</strong> (சனி → "ரா" எடுத்து) = <strong>குஜராத்</strong> (செவ்வாய் + சனி இணைவு)!
+            <strong>வசந்தன் ஐயாவின் &ldquo;குஜராத்&rdquo; சூத்திரம்:</strong> <strong>குஜன்</strong> (செவ்வாய்) + <strong>ராத்திரி</strong> (சனி → &ldquo;ரா&rdquo; எடுத்து) = <strong>குஜராத்</strong> (செவ்வாய் + சனி இணைவு)!
           </div>
         </div>
       )}
