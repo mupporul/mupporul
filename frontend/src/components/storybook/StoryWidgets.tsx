@@ -1339,6 +1339,492 @@ const Class2QuizWidget: React.FC = () => {
   );
 };
 
+/* ── CLASS 3 WIDGETS ─────────────────────────────────────────────────────── */
+
+const BhavaNameCluesWidget: React.FC = () => {
+  const [tab, setTab] = useState<'bhava12' | 'bhava9645' | 'stories'>('bhava12');
+
+  return (
+    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
+      <div className="flex flex-wrap gap-1.5">
+        {[
+          { id: 'bhava12', label: '12-ஆம் பாவம்: கொடி·சரம்·மாலை·ஆரத்தி' },
+          { id: 'bhava9645', label: '9, 6/2, 4, 5 பாவப் பெயர்கள்' },
+          { id: 'stories', label: 'வகுப்புச் சம்பவங்கள் & பரிகார நகைச்சுவை' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id as typeof tab)}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              tab === item.id
+                ? 'bg-[#9A3412] text-white'
+                : 'bg-[#EFE4CC] text-[#4E3A27] hover:bg-[#E5D3B3]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'bhava12' && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+          <p className="font-bold text-[#9A3412]">
+            12-ஆம் பாவம் & மீனத்தின் காலபுருஷ ரகசியம்:
+          </p>
+          <p>
+            • <strong>கொடி · சரம் · மாலை:</strong> மேஷத்தில் தொடங்கும் ராசி சக்கரம் 12-ஆம் வீடான <strong>மீனத்தில்</strong> முடிவதால் (வட்டத்தின் முடிவு), 12 ராசிகளும் ஒன்றாக இணைந்து <strong>மலர்கொடி, பூங்கொடி, சரம், மாலை</strong> போலத் தோற்றம் தரும்!
+          </p>
+          <p>
+            • <strong>ஆரத்தி & ஆராதனா:</strong> நெருப்பைக் காட்டி வழிபடுவதால் நெருப்பு + "தீ" ஒலி = <strong>செவ்வாய்</strong> + 12-ஆம் பாவம்.
+          </p>
+          <p>
+            • <strong>மந்திரா:</strong> தனியாக அமர்ந்து செய்யும் மந்திர உபாசனை = <strong>குரு</strong> + 12-ஆம் பாவ ஜபம்/தியானம். <strong>பன்னீர், கை, பெருமாள்</strong> போன்றவையும் 12-இல் பொருந்தின!
+          </p>
+        </div>
+      )}
+
+      {tab === 'bhava9645' && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+          <p className="font-bold text-[#1E3A8A]">
+            பாவங்களும் கிரகங்களும் இணைந்து தரும் பெயர்கள்:
+          </p>
+          <p>
+            • <strong>நவநீதன்:</strong> "நவம்" = 9! 9-ஆம் அதிபதி அல்லது 9-ல் <strong>புதன்</strong> (பெருமாள் பெயர்) இருப்பின் வரலாம்.
+          </p>
+          <p>
+            • <strong>சண்முகம் / ஆறுமுகம்:</strong> முகம் = <strong>2-ஆம் பாவம்</strong>; "ஷண்" = <strong>6</strong>! 6-ஆம் அதிபதி 2-இல் அல்லது 2-ஆம் அதிபதி 6-இல் இருந்தால் வரலாம்.
+          </p>
+          <p>
+            • <strong>நவமணி:</strong> பையனின் 9-ஆம் வீட்டில் <strong>செவ்வாய் + சனி</strong> ("மணி") இருந்தால் காதலி பெயர் "நவமணி"!
+          </p>
+          <p>
+            • <strong>சாரதி & குழந்தை:</strong> <strong>சாரதி</strong> = தேரோட்டி/வாகனம் (4-ஆம் பாவம்); <strong>குழந்தை</strong> = குரு காரகம் + 5-ஆம் பாவம்!
+          </p>
+        </div>
+      )}
+
+      {tab === 'stories' && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+          <p className="font-bold text-[#047857]">
+            உண்மை வெளிவரும் கதைகளும் போலிப் பரிகார நகைச்சுவையும்:
+          </p>
+          <p>
+            • <strong>சிம்மம் ரங்கநாதன் & லீக் வீடியோ:</strong> ALP ஆசிரியருக்குப் பதில் செக்ரட்டரி அம்மா வகுப்புக்கு வந்ததும் சட்டையின்றி கேமரா ஆன் ஆகிச் சிக்கியது; வகுப்பை ரெக்கார்ட் செய்தவர் தவறுதலாக நம்ம குரூப்பிலேயே அனுப்பியது — <strong>நம் கிரகம் பலமாக இருந்தால் மறைக்கப்பட்ட உண்மை தானே வெளிவரும்!</strong>
+          </p>
+          <p>
+            • <strong>சிரிப்பு பரிகாரங்கள்:</strong> "ஆற்றைத் தாண்டினால் 7 (கல்யாணம்) வரும் — தவறி 8 வந்தால் ஆயுள்/கடன்!" & கணவன்–மனைவி சண்டைக்கு <strong>Feviquick + பாக்கெட் திருக்குறள்</strong>! ("பெயரியல் ஜோதிடம்னு பேர் மட்டும்தான் வச்சிருக்காங்க — உண்மை இங்கதான் வரும்!")
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+interface RahuKetuClue {
+  titleTa: string;
+  planetTa: string;
+  category: 'rahu' | 'dargah' | 'ketu' | 'debate';
+  detailTa: string;
+}
+
+const RAHU_KETU_CLUES: RahuKetuClue[] = [
+  {
+    titleTa: 'ராகுல் / நாகராஜன் / வாசுகி / சேஷாயி / சேஷாத்ரி',
+    planetTa: 'ராகு (பாம்பு & பெயர்கள்)',
+    category: 'rahu',
+    detailTa: 'ராகுல் = ராகு (அல்லது "Rock"/பாறை அடிப்படையில் செவ்வாய்). பாம்புப் பெயர்கள்: நாகராஜன், நாகராணி, வாசுதேவன், வாசுகி; ஐயங்கார் பெயர்கள்: சேஷாயி, சேஷசாயி, சேஷன், சேஷாத்ரி!',
+  },
+  {
+    titleTa: 'துர்க்கை · வெக்காளி அம்மன் · வனபத்திர காளி',
+    planetTa: 'ராகு + சூரியன்/சந்திரன்/செவ்வாய்/சனி',
+    category: 'rahu',
+    detailTa: 'துர்க்கை = ராகு அல்லது செவ்வாய்+ராகு. வெக்காளி = சூரியன்(வெக்கை)+ராகு(காளி)+சந்திரன். வனபத்திர காளி = சனி(வனம்)+செவ்வாய்(வீரம்/பத்ரம்)+ராகு (அல்லது சனி+ராகு)!',
+  },
+  {
+    titleTa: 'மாயாவதி / மாயவன் / சாயாதேவி (vs சாய் = சனி!)',
+    planetTa: 'மாயை–சாயா (ராகு) vs சாய் (சனி)',
+    category: 'rahu',
+    detailTa: 'மாயை/நிழல் கிரகம் ராகு என்பதால் மாயாவதி, மாயவன், மாயத்தேவன், சாயாதேவி வரும். எச்சரிக்கை: "சாய்" (Sai) என்பது சனியின் பெயர் — சாயாதேவி வேறு, சாய் வேறு!',
+  },
+  {
+    titleTa: 'இஸ்லாமியர் · தர்கா · விராலிமலை 7-பவுன் நகை வழக்கு',
+    planetTa: 'ராகு = முஸ்லிம் பெயர்கள் & தர்கா',
+    category: 'dargah',
+    detailTa: 'நண்பர் ஸ்ரீகாந்தின் மனைவி (போலீஸ் இன்ஸ்பெக்டர்) வழக்கில், விராலிமலைப் பாட்டி தாக்கப்பட்டு 6–7 பவுன் நகை கொள்ளை போனபோது துப்பே இல்லை; குருவின் பிரசன்னத்தில் "தர்கா அருகே பாருங்கள்" என்றதும் தர்கா CCTV-யில் திருடன் சிக்கி 2 நாளில் கைது!',
+  },
+  {
+    titleTa: 'ஞானேஸ்வர் · விக்னேஷ் · போகர் · அகத்தியன் · மோட்சா · முக்தீஸ்வர்',
+    planetTa: 'கேது (ஞானம், விநாயகர், சித்தர், முக்தி)',
+    category: 'ketu',
+    detailTa: 'ஞானகாரகன் (ஞானேஸ்வர், ஞானரதம், ஞானசேகரன்), விநாயகர் (விக்னேஷ், கணேஷ், கணபதி ஐயர்), சித்தர்கள் (நண்பர் போகர், இயக்குநர் அகத்தியன்), மோட்சம்/முக்தி (மோட்சா, முக்தீஸ்வர்), மற்றும் ஒரே பாம்பு சுற்றிய நிர்வாண நாக தெய்வம்!',
+  },
+  {
+    titleTa: 'பிரபு · ஜெயசந்திரன் · சாந்தா (கிறிஸ்தவர்) & ஆங்கிலப் பெயர்கள்',
+    planetTa: 'கேது = கிறிஸ்தவர்கள்',
+    category: 'ketu',
+    detailTa: 'கிறிஸ்தவர் பெயர்களும் பல சமயம் இந்துப் பெயர்களாகவே இருக்கும் (உ.ம்: குருவின் நண்பர் பிரபு, தந்தை ஜெயசந்திரன், தாய் சாந்தா); கண்டுபிடிக்க முடியாத ஆங்கில வார்த்தை பெயர்களையும் கேதுவில் எடுக்கலாம்!',
+  },
+  {
+    titleTa: 'லட்சுமணன் – சீதா – ராமர் விவாதம் & கார்த்திக் சார் பார்வை',
+    planetTa: 'தனுசு–மிதுனம் vs ஆதிசேஷன் (ராகு)',
+    category: 'debate',
+    detailTa: 'கோதண்ட ராமர் வீடு தனுசு; நேரெதிர் வீடு மிதுனம் — எனவே ராமர்/சீதா/லட்சுமணன் தனுசு–மிதுனம்! கார்த்திக் சார் லட்சுமணனை ஆதிசேஷன் (பாம்பு = ராகு) என்றார்; "லட்சுமி" வேறு, "லட்சுமணன்" வேறு என குரு தெளிவுபடுத்துகிறார்!',
+  },
+];
+
+const RahuKetuNamesWidget: React.FC = () => {
+  const [filter, setFilter] = useState<'all' | 'rahu' | 'dargah' | 'ketu' | 'debate'>('all');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+
+  const visible =
+    filter === 'all'
+      ? RAHU_KETU_CLUES
+      : RAHU_KETU_CLUES.filter((c) => c.category === filter);
+  const current = visible[selectedIdx] ?? visible[0];
+
+  return (
+    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold text-[#7C2D12]">
+          ராகு & கேது பெயர்கள், தர்கா துப்பு & நுட்ப விவாதங்கள்:
+        </p>
+        <div className="flex flex-wrap gap-1">
+          {[
+            { id: 'all', label: 'அனைத்தும்' },
+            { id: 'rahu', label: 'ராகு & காளி' },
+            { id: 'dargah', label: 'விராலிமலை தர்கா' },
+            { id: 'ketu', label: 'கேது & சித்தர்' },
+            { id: 'debate', label: 'லட்சுமணன் விவாதம்' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setFilter(tab.id as typeof filter);
+                setSelectedIdx(0);
+              }}
+              className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                filter === tab.id
+                  ? 'bg-[#7C2D12] text-white'
+                  : 'bg-[#EFE4CC] text-[#4E3A27] hover:bg-[#E5D3B3]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {visible.map((item, idx) => {
+          const isSelected = current?.titleTa === item.titleTa;
+          return (
+            <button
+              key={item.titleTa}
+              type="button"
+              onClick={() => setSelectedIdx(idx)}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer text-left ${
+                isSelected
+                  ? 'bg-[#9A3412] text-white border-[#7C2D12]'
+                  : 'bg-white text-[#4A3723] border-[#DFC99E] hover:bg-amber-50'
+              }`}
+            >
+              {item.titleTa}
+            </button>
+          );
+        })}
+      </div>
+
+      {current && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-1">
+          <p className="text-xs text-[#7C5F3B]">
+            தொடர்பு: <strong className="text-[#9A3412]">{current.planetTa}</strong>
+          </p>
+          <p className="text-xs text-[#4A3723] leading-relaxed">{current.detailTa}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const PLANET_LANGUAGES: { planet: string; language: string; reason: string }[] = [
+  { planet: 'சூரியன்', language: 'இந்தி', reason: 'மத்திய அரசு / இந்தியாவின் பரவலான தலைமை மொழி' },
+  { planet: 'சந்திரன்', language: 'தமிழ் (தாய்மொழி)', reason: 'சந்திரன் தாய் கிரகம் — அவரவர் தாய்மொழி' },
+  { planet: 'செவ்வாய்', language: 'மலையாளம்', reason: 'மலையகம் / மலைப்பிரதேசமான கேரளா' },
+  { planet: 'புதன்', language: 'சித்திர எழுத்துக்கள் (சைனீஸ்)', reason: 'ஓவியம்/படம் போல வரையப்படும் எழுத்து வடிவம்' },
+  { planet: 'குரு', language: 'தெலுங்கு', reason: '"சுந்தரத் தெலுங்கு" — சுந்தரம் = குரு' },
+  { planet: 'சுக்கிரன்', language: 'நவீன மொழிகள் (சௌராஷ்டிரா போன்றவை)', reason: 'புதுப்புது கலப்பு & நவீன மொழிகள்' },
+  { planet: 'சனி', language: 'கன்னடம்', reason: 'வசந்தன் ஐயா கூறிய நகைச்சுவை நடைமுறை அடையாளம் ("சுத்த கர்நாடகா")' },
+  { planet: 'ராகு', language: 'உருது', reason: 'இஸ்லாமியர் & தர்கா தொடர்பான மொழி' },
+  { planet: 'கேது', language: 'ஆங்கிலம் & தேவ பாஷை (சமஸ்கிருதம்)', reason: 'ஆங்கிலேயர்/கிறிஸ்தவர் & மந்திர சமஸ்கிருதம் (மந்திரம்=குரு மட்டுமல்ல!)' },
+];
+
+const VakyamVsThirukkanidhamWidget: React.FC = () => {
+  const [tab, setTab] = useState<'vijayawada' | 'subramani' | 'languages'>('vijayawada');
+
+  return (
+    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
+      <div className="flex flex-wrap gap-1.5">
+        {[
+          { id: 'vijayawada', label: '25-12-1941 விஜயவாடா ஒப்பீடு' },
+          { id: 'subramani', label: '2 சாப்ட்வேர் & சுப்பிரமணி சோதனை' },
+          { id: 'languages', label: '9 கிரக மொழிகள் & குஜராத் ரகசியம்' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id as typeof tab)}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              tab === item.id
+                ? 'bg-[#1E3A8A] text-white'
+                : 'bg-[#EFE4CC] text-[#4E3A27] hover:bg-[#E5D3B3]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'vijayawada' && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+          <p className="font-bold text-[#1E3A8A]">
+            நேரடி வகுப்புச் சோதனை: 25-12-1941 · இரவு 8:30 PM · விஜயவாடா (கடக லக்னம்)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="rounded-lg bg-[#FEF3C7]/60 border border-[#E5CFA3] p-2.5">
+              <p className="font-bold text-[#9A3412]">வாக்கியம் (Vakyam)</p>
+              <p>நட்சத்திரம்: பூரட்டாதி 3-ஆம் பாதம்</p>
+              <p>சனி பெயர்ச்சி: மார்ச் 3 வரை கும்ப பலன் → பிறகே மீனம்!</p>
+            </div>
+            <div className="rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] p-2.5">
+              <p className="font-bold text-[#1E3A8A]">திருக்கணிதம் (1941 vs 1942)</p>
+              <p>நட்சத்திரம்: உத்திரட்டாதி 3 (1942 தவறில் பூசம் 3)</p>
+              <p>சனி இருப்பு: 6 வரு 0 மா 17 நா · ராகு தசை கேது புக்தி!</p>
+            </div>
+          </div>
+          <p>
+            • <strong>24 மணி நேர வித்தியாசம் & 2–3 வருட இருப்பு மாற்றம்:</strong> குருவின் மனைவி ஜாதகத்திலேயே 2 வருடம் 8 மாதம் வித்தியாசம்; ஒரு மாணவருக்கு உத்திரட்டாதியிலிருந்து புனர்பூசத்திற்கே மாறியது!
+          </p>
+        </div>
+      )}
+
+      {tab === 'subramani' && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+          <p className="font-bold text-[#9A3412]">
+            திருக்கணிதம் இலவசம் vs வாக்கியம் பணம் · எதை எடுப்பது?
+          </p>
+          <p>
+            • <strong>பஞ்சாங்க அரசியல்:</strong> பதிப்பகக் காப்புரிமை (Copyright) வழக்கைத் தவிர்க்க 13°→14°→12°, 4:32→4:37 என மாற்றி "சதீஷ் லகிரி / ராதா" எனப் பெயரிடுகிறார்கள்!
+          </p>
+          <p>
+            • <strong>தந்தை "சுப்பிரமணி" சோதனை:</strong> 9-ஆம் வீட்டில் செவ்வாய்+சனி ("மணி" → சுப்பிரமணி) வர வேண்டும். வாக்கியத்தில் 9-இல் இணைந்து, திருக்கணிதத்தில் 9-சனி 10-செவ்வாய் எனப் பிரிந்தால் <strong>அப்பா பெயருக்குப் பொருந்தும் சாப்ட்வேரையே எடுங்கள்</strong> — இரண்டு சாப்ட்வேரும் வைத்திருக்க வேண்டும்!
+          </p>
+          <p>
+            • <strong>தசாபுத்தி ஏன் வேண்டாம்?</strong> வசந்தன் ஐயா 8 ஆண்டுகள் (17 பேட்ச்) தசை பார்க்கவே இல்லை; "யோக தசை / அவயோக தசை" என்பதெல்லாம் வெறும் வாதமே — பலன் சரியாகச் சொன்னால் குருவின் <strong>50%+ கிளையண்ட்கள் Repeaters!</strong>
+          </p>
+        </div>
+      )}
+
+      {tab === 'languages' && (
+        <div className="space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            {PLANET_LANGUAGES.map((item) => (
+              <div
+                key={item.planet}
+                className="rounded-lg bg-white border border-[#DFC99E] p-2 text-[11px] leading-snug"
+              >
+                <p className="font-bold text-[#9A3412]">
+                  {item.planet} → <span className="text-[#1E3A8A]">{item.language}</span>
+                </p>
+                <p className="text-[#5C4530] mt-0.5">{item.reason}</p>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-lg bg-white border border-[#DFC99E] p-2.5 text-xs text-[#3F2E1E]">
+            <strong>வசந்தன் ஐயாவின் "குஜராத்" சூத்திரம்:</strong> <strong>குஜன்</strong> (செவ்வாய்) + <strong>ராத்திரி</strong> (சனி → "ரா" எடுத்து) = <strong>குஜராத்</strong> (செவ்வாய் + சனி இணைவு)!
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const CLASS3_QUIZ: QuizQuestion[] = [
+  {
+    q: 'காலபுருஷ தத்துவப்படி 12-ஆம் பாவம் / மீனம் ஏன் "கொடி", "சரம்", "மாலை" என்ற பெயர்களைத் தருகிறது?',
+    options: [
+      'மீனம் ஒரு வட்டத்தின் தொடக்கம் என்பதால்',
+      'மேஷம் முதல் மீனம் வரை 12 ராசிகள் இணைந்து வட்டத்தின் முடிவான மாலை போல் அமைவதால்',
+      'சூரியன் உச்சமாவதால்',
+    ],
+    correctIdx: 1,
+    explain: '12-ஆம் இடம் ஒரு சுற்றின் முடிவு; மேஷம் முதல் மீனம் வரை 12 ராசிகளையும் இணைத்தால் கழுத்து மாலை/கொடி/சரம் போல முழுச் சுற்றாகத் தோன்றும்!',
+  },
+  {
+    q: '"ஆறுமுகம்" அல்லது "சண்முகம்" என்ற பெயர் எந்த இரு பாவங்களின் தொடர்பால் உருவாகிறது?',
+    options: [
+      '2-ஆம் பாவம் (முகம்) & 6-ஆம் பாவம் ("ஷண்"=6)',
+      '1-ஆம் பாவம் & 12-ஆம் பாவம்',
+      '5-ஆம் பாவம் & 9-ஆம் பாவம்',
+    ],
+    correctIdx: 0,
+    explain: 'முகம் = 2-ஆம் பாவம், "ஷண்" = 6! 6-ஆம் அதிபதி 2-இலும் அல்லது 2-ஆம் அதிபதி 6-இலும் இருந்தால் சண்முகம்/ஆறுமுகம் பெயர் வரலாம்!',
+  },
+  {
+    q: 'ஒரு பையனின் 9-ஆம் வீட்டில் செவ்வாய் + சனி இருந்தால் அவனது காதலியின் பெயர் "நவமணி" என எவ்வாறு பொருந்துகிறது?',
+    options: [
+      'நவம் = 9-ஆம் பாவம் · மணி = செவ்வாய் + சனி சேர்க்கை',
+      'நவம் = புதன் · மணி = சுக்கிரன்',
+      '9-ஆம் வீடு = சந்திரன்',
+    ],
+    correctIdx: 0,
+    explain: 'போன வகுப்பில் கற்றது போல செவ்வாய் + சனி = "மணி", "நவம்" = 9-ஆம் பாவம் — பாவமும் கிரக சேர்க்கையும் இணைந்த அழகிய உதாரணம்!',
+  },
+  {
+    q: '"வெக்காளி அம்மன்" மற்றும் "சாய்" (Sai) ஆகிய பெயர்களில் உள்ள கிரக நுட்பம் எது?',
+    options: [
+      'வெக்காளி = புதன் மட்டுமே · சாய் = ராகு',
+      'வெக்காளி = சூரியன்(வெக்கை)+ராகு(காளி)+சந்திரன் · சாய் = சனி (சாயாதேவி மட்டுமே ராகு!)',
+      'இரண்டுமே குருவின் பெயர்கள்',
+    ],
+    correctIdx: 1,
+    explain: 'சாயாதேவி = சாயா கிரகமான ராகு; ஆனால் "சாய்" என்பது சனியின் பெயர்! வெக்காளி அம்மன் = சூரியன்(வெக்கை)+ராகு+சந்திரன்.',
+  },
+  {
+    q: 'விராலிமலை 7-பவுன் நகைக் கொள்ளை வழக்கில் குருவின் பிரசன்னம் எந்த இடத்தின் CCTV மூலம் திருடனைப் பிடிக்க உதவியது?',
+    options: [
+      'ரயில் நிலையம்',
+      'பக்கத்தில் இருந்த தர்கா (ராகு = இஸ்லாமிய வழிபாட்டுத் தலம்)',
+      'அரசு மருத்துவமனை',
+    ],
+    correctIdx: 1,
+    explain: 'போலீஸ் இன்ஸ்பெக்டர் வழக்கில் தர்கா அருகே பார்க்கச் சொன்னதும் தர்கா CCTV-யில் முகம் பதிவாகி 2 நாளில் குற்றவாளி சிக்கினார்!',
+  },
+  {
+    q: 'வசந்தன் ஐயா பெயரில் வெளியான 12 புத்தகங்களில் "பின்னோக்கிய 3, 6 ராகு–கேது பார்வை" பற்றி குரு என்ன உண்மை சொன்னார்?',
+    options: [
+      'வசந்தன் ஐயா ராகு–கேது பார்வைக்கு முக்கியத்துவம் தந்ததே இல்லை; மரணத்திற்குப் பின் காப்பி பேஸ்ட் செய்து தொகுத்தவை',
+      'அனைத்தும் வசந்தன் ஐயா கையால் எழுதியவை',
+      'கேதுவுக்கு 7 பார்வை உண்டு',
+    ],
+    correctIdx: 0,
+    explain: 'கோயம்புத்தூர் ஜாமக்கோல் ஆரிடம் ஆசிரியரின் பக்கம் 30–75 வரை காப்பியடிக்கப்பட்டு "நன்றி" ஸ்டிக்கர் ஒட்டப்பட்ட சம்பவத்தையும் குரு விவரித்தார்!',
+  },
+  {
+    q: 'வாக்கியம் vs திருக்கணிதம் முரண்படும்போது (எ.கா: தந்தை "சுப்பிரமணி" — 9-இல் செவ்வாய்+சனி), எதைத் தேர்ந்தெடுக்க வேண்டும்?',
+    options: [
+      'திருக்கணிதம் இலவசம் என்பதால் எப்போதும் அதையே எடுக்க வேண்டும்',
+      'இரு சாப்ட்வேர்களையும் வைத்து, நிஜ பெயர்/நிகழ்வு ("சுப்பிரமணி") பொருந்தும் கட்டத்தையே எடுக்க வேண்டும்',
+      'பெயரை மாற்றச் சொல்ல வேண்டும்',
+    ],
+    correctIdx: 1,
+    explain: '25-12-1941 விஜயவாடா ஜாதகத்தில் 24 மணி நட்சத்திர வித்தியாசமும் 2–3 வருட தசை மாற்றமும் வந்தது; எனவே பெயர்/உண்மையோடு பொருந்தும் சாப்ட்வேரே சரி!',
+  },
+  {
+    q: 'மொழிகள் பட்டியலில் சித்திர எழுத்து (சைனீஸ்) & தேவ பாஷை (சமஸ்கிருதம்) எந்த கிரகங்கள்?',
+    options: [
+      'சித்திர எழுத்து = புதன் · தேவ பாஷை = கேது',
+      'சித்திர எழுத்து = சுக்கிரன் · தேவ பாஷை = சூரியன்',
+      'இரண்டுமே குரு',
+    ],
+    correctIdx: 0,
+    explain: 'புதன் = படம்/சித்திர எழுத்து (சைனீஸ்); சுக்கிரன் = சௌராஷ்டிரா போன்ற நவீன மொழிகள்; கேது = ஆங்கிலம் & தேவ பாஷை (சமஸ்கிருதம்)!',
+  },
+];
+
+const Class3QuizWidget: React.FC = () => {
+  const [qIdx, setQIdx] = useState(0);
+  const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [answeredCount, setAnsweredCount] = useState(0);
+
+  const current = CLASS3_QUIZ[qIdx];
+
+  const handleSelect = (optIdx: number) => {
+    if (selectedOpt !== null) return;
+    setSelectedOpt(optIdx);
+    setAnsweredCount((c) => c + 1);
+    if (optIdx === current.correctIdx) {
+      setScore((s) => s + 1);
+    }
+  };
+
+  const handleNextQ = () => {
+    setSelectedOpt(null);
+    setQIdx((prev) => (prev + 1) % CLASS3_QUIZ.length);
+  };
+
+  const handleReset = () => {
+    setQIdx(0);
+    setSelectedOpt(null);
+    setScore(0);
+    setAnsweredCount(0);
+  };
+
+  return (
+    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C2D12]">
+          <Trophy className="w-4 h-4 text-amber-600" />
+          <span>வகுப்பு 3 கேள்வி {qIdx + 1} / {CLASS3_QUIZ.length}</span>
+        </span>
+        <div className="flex items-center gap-3 text-xs font-semibold text-[#5C4530] tabular-nums">
+          <span>மதிப்பெண்: {score} / {answeredCount}</span>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-1 text-[11px] text-[#9A3412] hover:underline cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>மீண்டும்</span>
+          </button>
+        </div>
+      </div>
+
+      <p className="text-xs sm:text-[13px] font-bold text-[#2C221B] leading-relaxed">{current.q}</p>
+
+      <div className="space-y-1.5">
+        {current.options.map((opt, idx) => {
+          const isPicked = selectedOpt === idx;
+          const isRight = idx === current.correctIdx;
+          let style = 'bg-white text-[#3F2E1E] border-[#DFC99E] hover:bg-amber-50';
+          if (selectedOpt !== null) {
+            if (isRight) style = 'bg-emerald-700 text-white border-emerald-800';
+            else if (isPicked) style = 'bg-rose-700 text-white border-rose-800';
+            else style = 'bg-white/60 text-[#7A6144] border-[#E5CFA3]';
+          }
+          return (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => handleSelect(idx)}
+              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer flex items-center justify-between gap-2 ${style}`}
+            >
+              <span>{opt}</span>
+              {selectedOpt !== null && isRight && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+              {selectedOpt !== null && isPicked && !isRight && <XCircle className="w-4 h-4 shrink-0" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {selectedOpt !== null && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="text-xs text-[#3F2E1E] leading-relaxed">{current.explain}</p>
+          <button
+            type="button"
+            onClick={handleNextQ}
+            className="px-3 py-1.5 rounded-lg bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-bold shrink-0 cursor-pointer"
+          >
+            அடுத்த கேள்வி →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const StoryWidget: React.FC<{ widget: InteractiveWidgetId }> = ({ widget }) => {
   switch (widget) {
     case 'rasi-ownership':
@@ -1364,6 +1850,14 @@ export const StoryWidget: React.FC<{ widget: InteractiveWidgetId }> = ({ widget 
       return <Class2PlanetDecoderWidget />;
     case 'class2-quiz':
       return <Class2QuizWidget />;
+    case 'bhava-name-clues':
+      return <BhavaNameCluesWidget />;
+    case 'rahu-ketu-names':
+      return <RahuKetuNamesWidget />;
+    case 'vakyam-vs-thirukkanidham':
+      return <VakyamVsThirukkanidhamWidget />;
+    case 'class3-quiz':
+      return <Class3QuizWidget />;
     default:
       return null;
   }

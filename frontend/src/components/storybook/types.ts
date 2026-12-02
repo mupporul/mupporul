@@ -18,7 +18,11 @@ export type InteractiveWidgetId =
   | 'sani-lagna-lens'
   | 'bhava-12-wheel'
   | 'class2-planet-decoder'
-  | 'class2-quiz';
+  | 'class2-quiz'
+  | 'bhava-name-clues'
+  | 'rahu-ketu-names'
+  | 'vakyam-vs-thirukkanidham'
+  | 'class3-quiz';
 
 export interface StoryTakeaway {
   title: string;
