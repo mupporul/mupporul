@@ -313,7 +313,7 @@ export const MjQuizWorkspace: React.FC = () => {
     return undefined;
   };
 
-  const handleOpenBook = canAccessBook ? () => setActiveTab('mjclass') : undefined;
+  const handleOpenBook = canAccessBook ? () => setActiveTab('storybook') : undefined;
 
   const handleUnlockSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

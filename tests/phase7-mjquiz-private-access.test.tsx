@@ -8,7 +8,7 @@ import '@testing-library/jest-dom';
 import request from 'supertest';
 import { createBackendApp } from '../backend/src/app.js';
 import { QuizTab } from '../frontend/src/components/QuizTab';
-import { BookPageContent } from '../frontend/src/components/mjclass/BookPageContent';
+import { ClassWorkspace } from '../frontend/src/components/mjquiz/ClassWorkspace';
 import * as AppContextModule from '../frontend/src/context/AppContext';
 
 describe('Phase 7: MJQuiz Private Backend Delivery & No Public External URL', () => {
@@ -133,33 +133,42 @@ describe('Phase 7: MJQuiz Private Backend Delivery & No Public External URL', ()
     expect(screen.getByText('Unlock MJQuiz')).toBeInTheDocument();
   });
 
-  it('uses an in-app button instead of external github.io/mjquiz link inside MJClass practice pages', () => {
-    const onOpenMjQuiz = vi.fn();
+  it('uses an in-app AVR Book button inside ClassWorkspace instead of external links or MJClass', () => {
+    const onOpenBook = vi.fn();
     const { container } = render(
-      <BookPageContent
-        page={{
-          id: 'ch1-practice',
-          pageNumber: 5,
-          chapterNumber: 1,
-          volume: 'class1',
-          sectionTag: 'பயிற்சி',
-          titleTamil: 'பயிற்சி பக்கம்',
-          kind: 'practice',
-          htmlContent: '<p>Practice content</p>',
+      <ClassWorkspace
+        course={{
+          classNum: 1,
+          title: 'வகுப்பு 1',
+          subtitle: 'அடிப்படை',
+          chapters: [],
         }}
-        side="single"
-        theme="parchment"
-        isBookmarked={false}
-        onToggleBookmark={vi.fn()}
-        onJumpToId={vi.fn()}
-        onInspectSvg={vi.fn()}
-        onOpenMjQuiz={onOpenMjQuiz}
+        chapters={[
+          {
+            ch: 1,
+            group: 'ch1',
+            title: 'அத்தியாயம் 1',
+            count: 2,
+          },
+        ]}
+        classQuestions={[]}
+        examQuestions={[]}
+        classPuzzles={[]}
+        chapterProgress={{}}
+        examMode={false}
+        canAccessBook={true}
+        onToggleExamMode={vi.fn()}
+        onBackHome={vi.fn()}
+        onStartMcq={vi.fn()}
+        onStartPlanetGame={vi.fn()}
+        onOpenBook={onOpenBook}
       />
     );
 
     expect(container.innerHTML).not.toContain('mupporul.github.io/mjquiz');
-    const btn = screen.getByRole('button', { name: /MJQuiz-ல் பயிற்சி செய்க/i });
+    expect(container.innerHTML).not.toContain('MJClass');
+    const btn = screen.getByRole('button', { name: /AVR Book/i });
     fireEvent.click(btn);
-    expect(onOpenMjQuiz).toHaveBeenCalledTimes(1);
+    expect(onOpenBook).toHaveBeenCalledTimes(1);
   });
 });

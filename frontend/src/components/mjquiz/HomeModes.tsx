@@ -228,7 +228,7 @@ export const HomeModes: React.FC<HomeModesProps> = ({
                       className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#181a27] hover:bg-[#222538] text-gray-100 border border-[#2e3146] hover:border-[#f5a623]/60 font-semibold text-xs cursor-pointer transition-all whitespace-nowrap font-tamil"
                     >
                       <BookOpen className="w-3.5 h-3.5 text-[#f5a623]" />
-                      <span>பாடநூல் (MJClass)</span>
+                      <span>கதைப் புத்தகம் (AVR Book)</span>
                     </button>
                   )}
                 </div>

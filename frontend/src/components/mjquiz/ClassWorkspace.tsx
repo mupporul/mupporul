@@ -80,7 +80,7 @@ export const ClassWorkspace: React.FC<ClassWorkspaceProps> = ({
             className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[#f5a623] hover:underline cursor-pointer font-tamil"
           >
             <BookOpen className="h-3.5 w-3.5" />
-            <span>வகுப்பு {course.classNum} பாடநூல் (MJClass)</span>
+            <span>வகுப்பு {course.classNum} கதைப் புத்தகம் (AVR Book)</span>
           </button>
         )}
       </div>

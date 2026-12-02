@@ -539,28 +539,29 @@ class ApiService {
     }
   }
 
-  // Admin-Only Protected MJClass Book
-  async getMjClassBook(forceRefresh = false): Promise<{
-    chapters: Array<{
-      chapterNumber: number;
-      volume: 'intro' | 'class1' | 'class2' | 'appendix';
-      titleTamil: string;
-      titleEnglish: string;
-      startPageIndex: number;
-    }>;
-    pages: Array<{
-      id: string;
-      pageNumber: number;
-      chapterNumber?: number;
-      volume: 'intro' | 'class1' | 'class2' | 'appendix';
-      sectionTag: string;
-      titleTamil: string;
-      titleEnglish?: string;
-      kind: any;
-      htmlContent: string;
-    }>;
+  // Admin-Only Protected AVR Storybook (15-Class Book from mupporul/avr-jothidam-book)
+  async getStorybook(forceRefresh = false): Promise<{
+    manifest: {
+      title: string;
+      subtitle: string;
+      kicker: string;
+      coverImage: string;
+      guruAvatar: string;
+      backCover: {
+        kicker: string;
+        title: string;
+        subtitle?: string;
+        narrative?: string[];
+      };
+      characters: Record<string, any>;
+      characterOrder: string[];
+      classOrder: string[];
+      plannedTotalClasses?: number;
+    };
+    classes: any[];
+    source: string;
   }> {
-    const url = new URL(`${this.baseUrl}/mjclass/book`, window.location.origin);
+    const url = new URL(`${this.baseUrl}/storybook/book`, window.location.origin);
     if (forceRefresh) {
       url.searchParams.set('refresh', '1');
     }
@@ -572,6 +573,17 @@ class ApiService {
       throw error;
     }
     return json.data;
+  }
+
+  async fetchStorybookAssetBlobUrl(filename: string): Promise<string> {
+    const res = await this.fetchWithAntiCache(
+      `${this.baseUrl}/storybook/asset/${encodeURIComponent(filename)}`
+    );
+    if (!res.ok) {
+      throw new Error(`Unable to fetch storybook illustration (${res.status})`);
+    }
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
   }
 
   // Authenticated Private MJQuiz .txt Sources

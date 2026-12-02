@@ -37,7 +37,7 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
     if (!user || user.role !== 'admin') {
       res.status(403).json({
         success: false,
-        error: 'Forbidden: Only administrators can access MJClass.',
+        error: 'Forbidden: Only administrators can access this resource.',
       });
       return;
     }

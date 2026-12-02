@@ -10,54 +10,77 @@ import { createBackendApp } from '../backend/src/app.js';
 import { BottomNav } from '../frontend/src/components/BottomNav';
 import * as AppContextModule from '../frontend/src/context/AppContext';
 
-describe('Phase 6: MJClass True Privacy & Admin-Only Role Enforcement', () => {
+describe('Phase 6: AVR Storybook True Privacy & Admin-Only Role Enforcement', () => {
   const app = createBackendApp();
-  const realBookPath = path.resolve(process.cwd(), 'mjclass-app/bookContent.json');
-  const hasRealBook = fs.existsSync(realBookPath);
-  let tempFixturePath: string | null = null;
-  let prevEnvPath: string | undefined;
+  let tempBookDir: string | null = null;
+  let prevLocalDir: string | undefined;
 
   beforeAll(() => {
-    prevEnvPath = process.env.MJCLASS_BOOK_JSON_PATH;
-    if (!hasRealBook) {
-      tempFixturePath = path.join(os.tmpdir(), `mjclass-ci-fixture-${Date.now()}.json`);
-      fs.writeFileSync(
-        tempFixturePath,
-        JSON.stringify({
-          chapters: [
-            {
-              chapterNumber: 1,
-              volume: 'class1',
-              titleTamil: 'Test Chapter 1',
-              titleEnglish: 'Test Chapter 1',
-              startPageIndex: 0,
-            },
-          ],
-          pages: [
-            {
-              id: 'p1',
-              pageNumber: 1,
-              volume: 'class1',
-              sectionTag: 'Test',
-              titleTamil: 'Test Page',
-              kind: 'theory',
-              htmlContent: '<p>Test</p>',
-            },
-          ],
-        })
-      );
-      process.env.MJCLASS_BOOK_JSON_PATH = tempFixturePath;
-    }
+    prevLocalDir = process.env.AVR_BOOK_LOCAL_DIR;
+    tempBookDir = fs.mkdtempSync(path.join(os.tmpdir(), 'avr-storybook-ci-'));
+    fs.mkdirSync(path.join(tempBookDir, 'classes'), { recursive: true });
+    fs.mkdirSync(path.join(tempBookDir, 'images'), { recursive: true });
+
+    fs.writeFileSync(
+      path.join(tempBookDir, 'manifest.json'),
+      JSON.stringify({
+        title: 'Test AVR Storybook',
+        subtitle: 'Class 1 Test',
+        kicker: 'Test Gurukulam',
+        coverImage: 'test.jpg',
+        guruAvatar: 'test.jpg',
+        backCover: {
+          kicker: 'End',
+          title: 'Back Cover',
+        },
+        characters: {
+          guru: {
+            id: 'guru',
+            name: 'Guru',
+            role: 'Teacher',
+            avatar: 'test.jpg',
+            bubbleBg: '#fff',
+            bubbleBorder: '#000',
+            nameColor: '#000',
+          },
+        },
+        characterOrder: ['guru'],
+        classOrder: ['class1'],
+        plannedTotalClasses: 15,
+      })
+    );
+
+    fs.writeFileSync(
+      path.join(tempBookDir, 'classes', 'class1.json'),
+      JSON.stringify({
+        classNumber: 1,
+        title: 'Class 1',
+        subtitle: 'Intro',
+        pages: [
+          {
+            id: 'p1',
+            pageNumber: 1,
+            tag: 'வகுப்பு 1',
+            title: 'Test Page',
+            narrative: ['Test line'],
+          },
+        ],
+      })
+    );
+
+    // Minimal fake JPEG header bytes
+    fs.writeFileSync(path.join(tempBookDir, 'images', 'test.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
+    process.env.AVR_BOOK_LOCAL_DIR = tempBookDir;
   });
 
   afterAll(() => {
-    if (prevEnvPath === undefined) {
-      delete process.env.MJCLASS_BOOK_JSON_PATH;
+    if (prevLocalDir === undefined) {
+      delete process.env.AVR_BOOK_LOCAL_DIR;
     } else {
-      process.env.MJCLASS_BOOK_JSON_PATH = prevEnvPath;
+      process.env.AVR_BOOK_LOCAL_DIR = prevLocalDir;
     }
-    if (tempFixturePath && fs.existsSync(tempFixturePath)) {
-      fs.unlinkSync(tempFixturePath);
+    if (tempBookDir && fs.existsSync(tempBookDir)) {
+      fs.rmSync(tempBookDir, { recursive: true, force: true });
     }
   });
 
@@ -65,37 +88,51 @@ describe('Phase 6: MJClass True Privacy & Admin-Only Role Enforcement', () => {
     vi.clearAllMocks();
   });
 
-  it('does not ship a public static /frontend/public/mjclass bundle', () => {
-    const publicMjclassDir = path.resolve(process.cwd(), 'frontend/public/mjclass');
-    expect(fs.existsSync(publicMjclassDir)).toBe(false);
+  it('does not ship public static /frontend/public/mjclass or /frontend/public/storybook bundles', () => {
+    expect(fs.existsSync(path.resolve(process.cwd(), 'frontend/public/mjclass'))).toBe(false);
+    expect(fs.existsSync(path.resolve(process.cwd(), 'frontend/public/storybook'))).toBe(false);
   });
 
-  it('rejects unauthenticated and invalid-token requests to GET /api/mjclass/book with 401', async () => {
-    const unauthRes = await request(app).get('/api/mjclass/book');
-    expect(unauthRes.status).toBe(401);
-    expect(unauthRes.body.success).toBe(false);
-
-    const badTokenRes = await request(app)
+  it('disconnects legacy /api/mjclass/book route', async () => {
+    const loginRes = await request(app)
+      .post('/api/users/login')
+      .send({ identifier: 'admin', password: 'admin123' });
+    const legacyRes = await request(app)
       .get('/api/mjclass/book')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+    expect(legacyRes.status).toBe(404);
+  });
+
+  it('rejects unauthenticated and invalid-token requests to /api/storybook/book and /api/storybook/asset/:filename with 401', async () => {
+    const unauthBook = await request(app).get('/api/storybook/book');
+    expect(unauthBook.status).toBe(401);
+    expect(unauthBook.body.success).toBe(false);
+
+    const unauthAsset = await request(app).get('/api/storybook/asset/test.jpg');
+    expect(unauthAsset.status).toBe(401);
+    expect(unauthAsset.body.success).toBe(false);
+
+    const badTokenBook = await request(app)
+      .get('/api/storybook/book')
       .set('Authorization', 'Bearer tampered.token.signature');
-    expect(badTokenRes.status).toBe(401);
-    expect(badTokenRes.body.success).toBe(false);
+    expect(badTokenBook.status).toBe(401);
+    expect(badTokenBook.body.success).toBe(false);
   });
 
   it('rejects authenticated non-admin users (contributor & user) with 403 Forbidden', async () => {
     const ts = Date.now();
-    const contributorUsername = `mj_contrib_${ts}`;
-    const userUsername = `mj_viewer_${ts}`;
+    const contributorUsername = `avr_contrib_${ts}`;
+    const userUsername = `avr_viewer_${ts}`;
     const pw = 'TestPass@123';
 
     const cCreate = await request(app).post('/api/users').send({
-      name: 'MJ Contributor',
+      name: 'AVR Contributor',
       username: contributorUsername,
       password: pw,
       role: 'contributor',
     });
     const uCreate = await request(app).post('/api/users').send({
-      name: 'MJ Viewer',
+      name: 'AVR Viewer',
       username: userUsername,
       password: pw,
       role: 'user',
@@ -105,31 +142,32 @@ describe('Phase 6: MJClass True Privacy & Admin-Only Role Enforcement', () => {
       .post('/api/users/login')
       .send({ identifier: contributorUsername, password: pw });
     expect(cLogin.status).toBe(200);
-    expect(typeof cLogin.body.token).toBe('string');
 
     const cBookRes = await request(app)
-      .get('/api/mjclass/book')
+      .get('/api/storybook/book')
       .set('Authorization', `Bearer ${cLogin.body.token}`);
     expect(cBookRes.status).toBe(403);
-    expect(cBookRes.body.success).toBe(false);
+
+    const cAssetRes = await request(app)
+      .get('/api/storybook/asset/test.jpg')
+      .set('Authorization', `Bearer ${cLogin.body.token}`);
+    expect(cAssetRes.status).toBe(403);
 
     const uLogin = await request(app)
       .post('/api/users/login')
       .send({ identifier: userUsername, password: pw });
     expect(uLogin.status).toBe(200);
-    expect(typeof uLogin.body.token).toBe('string');
 
     const uBookRes = await request(app)
-      .get('/api/mjclass/book')
+      .get('/api/storybook/book')
       .set('Authorization', `Bearer ${uLogin.body.token}`);
     expect(uBookRes.status).toBe(403);
-    expect(uBookRes.body.success).toBe(false);
 
     await request(app).delete(`/api/users/${cCreate.body.data.id}`);
     await request(app).delete(`/api/users/${uCreate.body.data.id}`);
   });
 
-  it('allows authenticated admin login to fetch book chapters and pages from GET /api/mjclass/book', async () => {
+  it('allows authenticated admin login to fetch manifest, classes, and protected assets from /api/storybook/*', async () => {
     const loginRes = await request(app)
       .post('/api/users/login')
       .send({ identifier: 'admin', password: 'admin123' });
@@ -139,21 +177,27 @@ describe('Phase 6: MJClass True Privacy & Admin-Only Role Enforcement', () => {
     expect(typeof loginRes.body.token).toBe('string');
 
     const bookRes = await request(app)
-      .get('/api/mjclass/book')
+      .get('/api/storybook/book')
       .set('Authorization', `Bearer ${loginRes.body.token}`);
 
     expect(bookRes.status).toBe(200);
     expect(bookRes.body.success).toBe(true);
-    if (hasRealBook) {
-      expect(bookRes.body.data.chapters).toHaveLength(14);
-      expect(bookRes.body.data.pages).toHaveLength(36);
-    } else {
-      expect(bookRes.body.data.chapters.length).toBeGreaterThan(0);
-      expect(bookRes.body.data.pages.length).toBeGreaterThan(0);
-    }
+    expect(bookRes.body.data.manifest.plannedTotalClasses).toBe(15);
+    expect(bookRes.body.data.classes.length).toBeGreaterThan(0);
+
+    const assetRes = await request(app)
+      .get('/api/storybook/asset/test.jpg')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+    expect(assetRes.status).toBe(200);
+    expect(assetRes.headers['content-type']).toContain('image/jpeg');
+
+    const badAssetRes = await request(app)
+      .get('/api/storybook/asset/..%2Fsecret.json')
+      .set('Authorization', `Bearer ${loginRes.body.token}`);
+    expect(badAssetRes.status).toBe(400);
   });
 
-  it('shows MJClass tab in BottomNav exclusively for admin role and hides it for user & contributor', () => {
+  it('shows AVR Book tab in BottomNav exclusively for admin role and hides AVR Book & MJClass for user & contributor', () => {
     const spy = vi.spyOn(AppContextModule, 'useApp');
 
     spy.mockReturnValue({
@@ -165,6 +209,7 @@ describe('Phase 6: MJClass True Privacy & Admin-Only Role Enforcement', () => {
       naamaVilakkamEnabled: true,
     } as any);
     const { rerender } = render(<BottomNav />);
+    expect(screen.queryByText('AVR Book')).not.toBeInTheDocument();
     expect(screen.queryByText('MJClass')).not.toBeInTheDocument();
     expect(screen.getByText('Temples')).toBeInTheDocument();
 
@@ -177,6 +222,7 @@ describe('Phase 6: MJClass True Privacy & Admin-Only Role Enforcement', () => {
       naamaVilakkamEnabled: true,
     } as any);
     rerender(<BottomNav />);
+    expect(screen.queryByText('AVR Book')).not.toBeInTheDocument();
     expect(screen.queryByText('MJClass')).not.toBeInTheDocument();
     expect(screen.getByText('Review')).toBeInTheDocument();
 
@@ -189,7 +235,8 @@ describe('Phase 6: MJClass True Privacy & Admin-Only Role Enforcement', () => {
       naamaVilakkamEnabled: true,
     } as any);
     rerender(<BottomNav />);
-    expect(screen.getByText('MJClass')).toBeInTheDocument();
+    expect(screen.getByText('AVR Book')).toBeInTheDocument();
+    expect(screen.queryByText('MJClass')).not.toBeInTheDocument();
     expect(screen.getByText('Analytics')).toBeInTheDocument();
   });
 });

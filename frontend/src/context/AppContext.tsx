@@ -19,7 +19,7 @@ import { api } from '../services/api';
 import { buildTempleNumberMap } from '../utils/templeNumbering';
 import { normalizeTempleVideoUrls } from '../utils/videoUrls';
 
-export type AppTab = 'temples' | 'solution' | 'review' | 'quiz' | 'naama_vilakkam' | 'mjclass' | 'profile' | 'analytics';
+export type AppTab = 'temples' | 'solution' | 'review' | 'quiz' | 'naama_vilakkam' | 'storybook' | 'profile' | 'analytics';
 
 interface AppContextType {
   temples: Temple[];
@@ -1171,7 +1171,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const verifyAdminPassword = async (password: string): Promise<{ success: boolean; message: string }> => {
     if (currentUser.role !== 'admin') {
-      return { success: false, message: 'Only administrators can unlock MJClass.' };
+      return { success: false, message: 'Only administrators can unlock AVR Book.' };
     }
     return verifySessionPassword(password);
   };

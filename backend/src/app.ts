@@ -8,7 +8,7 @@ import { uploadRouter } from './routes/upload.js';
 import { deitiesRouter } from './routes/deities.js';
 import { solutionTagsRouter } from './routes/solutionTags.js';
 import { naamaVilakkamRouter } from './routes/naamaVilakkam.js';
-import { mjclassRouter } from './routes/mjclass.js';
+import { storybookRouter } from './routes/storybook.js';
 import { mjquizRouter } from './routes/mjquiz.js';
 
 function isAllowedOrigin(origin: string | undefined): boolean {
@@ -67,7 +67,7 @@ export function createBackendApp(): Express {
   app.use('/api/deities', deitiesRouter);
   app.use('/api/solution-tags', solutionTagsRouter);
   app.use('/api/naama-vilakkam', naamaVilakkamRouter);
-  app.use('/api/mjclass', mjclassRouter);
+  app.use('/api/storybook', storybookRouter);
   app.use('/api/mjquiz', mjquizRouter);
   app.use('/api/upload', uploadRouter);
   app.use('/api', metaRouter);
