@@ -14,7 +14,11 @@ export type InteractiveWidgetId =
   | 'rahu-ketu-axis'
   | 'seven-murugans'
   | 'name-planet-explorer'
-  | 'class1-quiz';
+  | 'class1-quiz'
+  | 'sani-lagna-lens'
+  | 'bhava-12-wheel'
+  | 'class2-planet-decoder'
+  | 'class2-quiz';
 
 export interface StoryTakeaway {
   title: string;

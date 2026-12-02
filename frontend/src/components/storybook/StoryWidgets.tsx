@@ -841,6 +841,504 @@ const Class1QuizWidget: React.FC = () => {
   );
 };
 
+/* ── CLASS 2 WIDGETS ─────────────────────────────────────────────────────── */
+
+const SaniLagnaLensWidget: React.FC = () => {
+  const [tab, setTab] = useState<'ashtama' | 'ezharai' | 'debt'>('ashtama');
+
+  return (
+    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
+      <div className="flex flex-wrap gap-1.5">
+        {[
+          { id: 'ashtama', label: 'அஷ்டம சனி (லக்னம் vs ராசி)' },
+          { id: 'ezharai', label: 'ஏழரை சனி & வெளிநாட்டு செல்வம்' },
+          { id: 'debt', label: 'கடன் vs பண வரவு' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id as typeof tab)}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              tab === item.id
+                ? 'bg-[#1E3A8A] text-white'
+                : 'bg-[#EFE4CC] text-[#4E3A27] hover:bg-[#E5D3B3]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'ashtama' && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+          <p className="font-bold text-[#1E3A8A]">
+            ராசியை மட்டும் வைத்துப் பயப்படாதீர்கள் — 3 கோணங்கள்:
+          </p>
+          <p>
+            • <strong>லக்னம்:</strong> முதன்மை & உண்மையான அடிப்படை · <strong>சந்திர ராசி:</strong> மனநிலைப் பார்வை · <strong>சூரியன்:</strong> தனிப் பார்வை முறை.
+          </p>
+          <p>
+            • <strong>லக்னத்திற்கு 8-ல் சனி அமர்ந்தால்:</strong> அமர்ந்த 8-ஆம் வீட்டையும், <strong>2-ஆம் வீடு</strong> (பணம், சேமிப்பு, குடும்பம், வருமானம்), <strong>5-ஆம் வீடு</strong> (புத்தி/குழந்தை), <strong>10-ஆம் வீடு</strong> (தொழில், சம்பள உயர்வு, சமூக அந்தஸ்து) ஆகியவற்றையும் பார்வை செய்து தாமதமும் மன அழுத்தமும் தரும்.
+          </p>
+        </div>
+      )}
+
+      {tab === 'ezharai' && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+          <p className="font-bold text-[#047857]">
+            ஏழரை சனி எல்லோருக்கும் கெடுதல் செய்யாது!
+          </p>
+          <p>
+            • <strong>வெளிநாட்டு உயர்வுக் கதை:</strong> ஒருவர் ஏழரை சனி தொடங்கிய காலத்திலேயே வெளிநாடு சென்று அதிக வருமானம் ஈட்டி, அதை முதலீடு செய்து பெரிய செல்வந்தராக உயர்ந்தார்!
+          </p>
+          <p>
+            • <strong>சந்திரன் + சனி:</strong> குழப்பம், அதிக யோசனை, தாமத முடிவு வரலாமே தவிர வாழ்க்கை அழியாது. 12-ல் (தூக்கம்), 4-ல் (வீடு/வாகனம்), 7-ல் (துணை/கூட்டாளி), 6-ல் (கடன்/நோய்), 9-ல் (தந்தை/மருத்துவச் செலவு) என எந்த பாவம் எனப் பார்க்க வேண்டும் — நம் தவறான முதலீட்டுக்கு சனியைக் குறை சொல்லக் கூடாது!
+          </p>
+        </div>
+      )}
+
+      {tab === 'debt' && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-2 text-xs text-[#3F2E1E] leading-relaxed">
+          <p className="font-bold text-[#9A3412]">
+            லட்சக்கணக்கான கடன் தீரப் பரிகாரம் மட்டும் போதுமா?
+          </p>
+          <p>
+            • <strong>ஏல வழக்கு உண்மைச் சம்பவம்:</strong> வேலைக்குப் போகாமல் வீட்டில் உட்கார்ந்து, சொத்துகள் வழக்கு & வங்கி ஏலத்திற்குப் போன நிலையில் ஒருவர் "பரிகாரம் சொல்லுங்கள்" என்றார். ஆசிரியரின் பதில்: உங்களிடம் உள்ள மற்ற சொத்துகளைச் சரியாகப் பயன்படுத்தி, வேலை செய்து பண வரவைப் பெருக்குவதே தீர்வு!
+          </p>
+          <p>
+            • <strong>சுய சோதனை:</strong> உங்கள் ஜாதகத்தில் கடந்த சனி சஞ்சாரக் காலங்களில் எப்போது முன்னேற்றம், அவமானம், நோய் அல்லது அறுவை சிகிச்சை வந்தது என ஒப்பிட்டுப் பாருங்கள்!
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+interface BhavaItem {
+  num: number;
+  nameTa: string;
+  coreTa: string;
+  guruTwistTa: string;
+}
+
+const BHAVA_12_LIST: BhavaItem[] = [
+  {
+    num: 1,
+    nameTa: 'லக்னம் (நான்)',
+    coreTa: 'உடல் அமைப்பு, தோற்றம், தனித்துவம், குணநலம், வாழ்க்கை அணுகுமுறை, ஆளுமை.',
+    guruTwistTa: 'கம்பீரம், அழகு, மரியாதை — சனி ஒவ்வொரு லக்னத்திற்கும் வெவ்வேறு பலன் தரும்!',
+  },
+  {
+    num: 2,
+    nameTa: 'தனம் & வாக்கு',
+    coreTa: 'தனம், சேமிப்பு, குடும்பம், முகம், ஆரம்பக் கல்வி, வருமானம்.',
+    guruTwistTa: '"வாக்கு" = பேசும் திறமை அல்ல; கடன் திருப்பும் நாணயம், உறுதிமொழி, கணவன்–மனைவி எழுதப்படாத நம்பிக்கை!',
+  },
+  {
+    num: 3,
+    nameTa: 'தைரியம் & பேச்சு',
+    coreTa: 'பேச்சு (Communication), எழுத்து, கையெழுத்து, கழுத்து–கை–தோள்பட்டை, குறுகிய பயணம், முயற்சி.',
+    guruTwistTa: 'குழந்தை 3 வயதில் பேசவில்லை என்றால் 3-ம் பாவம்! ஆண்களுக்கு Sperm count & பெண்களுக்கு Fallopian tube. சனி பார்த்தால் பயம்/ஒத்திப்போடல் (குருவின் சொத்து-காப்பீட்டுக் குறிப்பேடு!).',
+  },
+  {
+    num: 4,
+    nameTa: 'தாய், வீடு & உணவு',
+    coreTa: 'தாய், வீடு, நிலம், சொத்து, வாகனம், சுகம் & வாழும் இடம்.',
+    guruTwistTa: 'உணவு & வயிறு/செரிமானம் (சூரியன்/சனி பாதிப்பு)! ஆண்களின் Sperm Motility (இயக்க வேகம்) & பெண்களின் கருப்பை (Uterus)!',
+  },
+  {
+    num: 5,
+    nameTa: 'புத்தி & குலதெய்வம்',
+    coreTa: 'குழந்தை பிறப்பு/வளர்ச்சி, புத்திசாலித்தனம், நினைவாற்றல், தாய்மாமன், குலதெய்வம்.',
+    guruTwistTa: 'LKG முதல் IAS வரை அறிவு பதிய 5-ம் வீடே! 70–80 வயதில் சனி வந்தால் "மறதி/சிந்தனை". குலதெய்வம்: சூரியன்(மரம்/மலை), சந்திரன்(பழைய அம்மன்), செவ்வாய்(ஆயுத காவல் தெய்வம்), புதன்+ராகு/கேது(சப்த கன்னிமார்)!',
+  },
+  {
+    num: 6,
+    nameTa: 'போராட்டம் & வெற்றி',
+    coreTa: 'கடன், நோய், எதிரிகள், வழக்கு, தினசரி வேலை, சேவை & சக ஊழியர்.',
+    guruTwistTa: 'கெட்ட பாவம் அல்ல! உட்புற பலவீனம் (சோம்பேறித்தனம்/பயம்) வெல்லல் · அரசுப் போட்டித் தேர்வுகள் & விளையாட்டு வீரர்களின் சாதனைத் திறன்!',
+  },
+  {
+    num: 7,
+    nameTa: '"மற்றவர்கள்" ஸ்தானம்',
+    coreTa: 'வாழ்க்கைத் துணை, திருமணம், கூட்டுத் தொழில், ஒப்பந்தம், வெளிநாடு.',
+    guruTwistTa: 'லக்னம் = "நான்"; 7-ம் வீடு = எனக்கு எதிரில் இருக்கும் வாடிக்கையாளர்கள், பொதுமக்கள் & அரசியல்வாதிகளின் மக்கள் ஆதரவு! (திருமணத்திற்கு 2, 4, 7, 8 இணைத்துப் பார்க்க வேண்டும்).',
+  },
+  {
+    num: 8,
+    nameTa: 'ஆராய்ச்சி & மாற்றம்',
+    coreTa: 'ஆயுள், திடீர் பண வரவு (காப்பீடு/வாரிசு சொத்து), திடீர் செலவு, ரகசியம்.',
+    guruTwistTa: 'பயம் வேண்டாம்! விஞ்ஞானிகள், துப்பறிவாளர்கள், ஆழ்ந்த ஆராய்ச்சி & வாழ்க்கையை நல்வழிப்படுத்தும் பெரிய திருப்புமுனைகள்!',
+  },
+  {
+    num: 9,
+    nameTa: 'வழிகாட்டுதல் & பாக்கியம்',
+    coreTa: 'தந்தை, குருமார்கள், தர்மம், ஆன்மீகம், யாத்திரை, வெளிநாட்டு உயர்கல்வி.',
+    guruTwistTa: '2=ஆரம்பக் கல்வி, 5=நினைவாற்றல், 9=உயர்கல்வி & தத்துவம்! பாக்கியம் வானத்திலிருந்து விழாது — நல்ல செயல் + சரியான வழிகாட்டுதலே பாக்கியம்!',
+  },
+  {
+    num: 10,
+    nameTa: 'சமூகப் பொறுப்பு & தொழில்',
+    coreTa: 'தொழில், பதவி, அதிகாரம், புகழ், சமூக அந்தஸ்து, அங்கீகாரம்.',
+    guruTwistTa: 'மருத்துவர்/ஆசிரியர்/தொழிலதிபர் சமூகத்திற்குத் தரும் பங்களிப்பு! வெற்றியைப் பார்க்க 6+7+2+10+11 இணைக்க வேண்டும் (பதவியை விட மனநிறைவே பெரிது).',
+  },
+  {
+    num: 11,
+    nameTa: 'லாபம் & ஆசைகள்',
+    coreTa: 'தொழில் லாபம், ஆசை நிறைவேறுதல், நண்பர்கள், சமூக வட்டம், மூத்த சகோதரர்.',
+    guruTwistTa: 'பணம் மட்டுமல்ல, இலக்குகள் நிறைவேறுவது! நம் ஆசைகள் தர்மமானவையா, நண்பர்கள் நல்வழி காட்டுகிறார்களா என்பதும் முக்கியம்.',
+  },
+  {
+    num: 12,
+    nameTa: 'நல்ல செலவு & தூக்கம்',
+    coreTa: 'செலவு, இழப்பு, ஆழ்ந்த உறக்கம், வெளிநாட்டு வாழ்க்கை, ஆன்மீக விடுதலை.',
+    guruTwistTa: 'கல்வி/வீடு/தானம் = நல்ல செலவு! மருத்துவமனை, சிறை, ஆசிரமம், தியான மையம் எனச் சமூகத்திலிருந்து தனித்திருத்தல் & நிம்மதியான தூக்கம்!',
+  },
+];
+
+const Bhava12WheelWidget: React.FC = () => {
+  const [activeNum, setActiveNum] = useState<number>(3);
+  const current = BHAVA_12_LIST.find((b) => b.num === activeNum) ?? BHAVA_12_LIST[0];
+
+  return (
+    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
+      <p className="text-xs font-bold text-[#7C2D12]">
+        1 முதல் 12 பாவங்களில் ஒன்றைத் தொட்டு குருவின் ஆழமான விளக்கத்தைக் காண்க:
+      </p>
+
+      <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+        {BHAVA_12_LIST.map((b) => {
+          const isSelected = b.num === activeNum;
+          return (
+            <button
+              key={b.num}
+              type="button"
+              onClick={() => setActiveNum(b.num)}
+              className={`px-2 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer tabular-nums ${
+                isSelected
+                  ? 'bg-[#9A3412] text-white border-[#7C2D12] shadow-xs'
+                  : 'bg-white text-[#4A3723] border-[#DFC99E] hover:bg-amber-50'
+              }`}
+            >
+              பாவம் {b.num}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-1.5 text-xs">
+        <p className="font-bold text-[#9A3412]">
+          {current.num}-ஆம் பாவம் · {current.nameTa}
+        </p>
+        <p className="text-[#4A3723] leading-relaxed">
+          <strong>அடிப்படை:</strong> {current.coreTa}
+        </p>
+        <p className="text-[#1E3A8A] leading-relaxed bg-[#F8FAFC] p-2 rounded-lg border border-[#E2E8F0]">
+          <strong>குருவின் நுட்பம்:</strong> {current.guruTwistTa}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+interface Class2NameClue {
+  titleTa: string;
+  planetTa: string;
+  category: 'budhan' | 'guru' | 'sukran' | 'sani' | 'compound';
+  detailTa: string;
+}
+
+const CLASS2_NAME_CLUES: Class2NameClue[] = [
+  {
+    titleTa: 'இளவரசன் / யுவராஜன் / யுவதி / பச்சையப்பன் / துளசி / மரகதம்',
+    planetTa: 'புதன் (Mercury)',
+    category: 'budhan',
+    detailTa: 'தாய்மாமன், இளைஞன், பச்சை நிறம், மரகதம், துளசிநாதன், கல்வி, விவேகம், தூதுவர், பெருமாள். சமையல், ஓவியம், விவசாயம், கணிதம், டிரைவிங், டீ போடும் கலை வரை எந்தத் தனித்திறமையும் (வித்தை) புதனே!',
+  },
+  {
+    titleTa: 'ஆதவன் → யாதவன் & "வித்யா" / "Connecting People"',
+    planetTa: 'புதன் + சனி / புதன் + குரு + சுக்கிரன்',
+    category: 'budhan',
+    detailTa: 'புதன்+சனி = "யாதவன்" (குரு தன் மகனுக்கு ஆதவன் என வைக்க நினைத்து யாதவன் என்றான கதை!). புதன்+குரு+சுக்கிரன் = வித்யா, வித்யாலயா, சரஸ்வதி. கோழிக்கறியில் உப்பு-மசாலா கலப்பது போல சட்டை பட்டன், கண்ணாடி பிரேம், ஆப் இணைப்பு எல்லாம் புதன்! புதன் அஸ்தமனமானாலும் திறமை அழியாது!',
+  },
+  {
+    titleTa: 'செல்வன் / செல்வி / தனம் / தனசேகர் / தனபால் / சேகர்',
+    planetTa: 'குரு (Jupiter — சுக்கிரன் அல்ல!)',
+    category: 'guru',
+    detailTa: 'திருத்தம்: செல்வம், வளம், சேமிப்பின் முதன்மை அதிபதி குரு! (சிறப்புச் சேர்க்கையில் மட்டுமே சுக்கிரன் "செல்வ விநாயகர்" போன்றவற்றோடு சேரும்).',
+  },
+  {
+    titleTa: 'குமார் / பாபு / பாப்பா / பேபி / குட்டி / மஞ்சுளா / சொர்ணா / தேன்மொழி',
+    planetTa: 'குரு (Jupiter)',
+    category: 'guru',
+    detailTa: 'குழந்தை அன்புப் பெயர்கள் (வயதானாலும் "குட்டி/பாப்பா"), மஞ்சள்/சந்தனம்/தங்கம் (மஞ்சுநாத், சந்தானம், சந்தனபாண்டி, ஹேமா, பொன்னி, பங்காரப்பா), தேன்/இனிப்பு (மதுமிதா, மதுபாலா), பெருமை (சுந்தரம், பிரபு, துரை, ஐயா, வேதம், வேதமூர்த்தி, மந்திரம், விஷால்).',
+  },
+  {
+    titleTa: 'லட்சுமி / ஸ்ரீ / மங்கை / கலைவாணி / கவிதா / நவீன் / ரோசி',
+    planetTa: 'சுக்கிரன் (Venus)',
+    category: 'sukran',
+    detailTa: 'லட்சுமி, மங்கை, கலைச்செல்வன், கலைஞானம், அபரணா (ஆபரணம்), வைரமுத்து (வைரம்), வெள்ளி, பால், பட்டு, மலர், சுகந்தி/சுகந்தா (வாசனை), கல்யாணம்/கல்யாணி/கல்யாணராமன் — அழகு, நவீனம் & திருமணக் கிரகம் சுக்கிரன்!',
+  },
+  {
+    titleTa: 'சாந்தி / சாரதா / மீனாட்சி / கருப்பன் / நீலா / கேசவன் / ராமதாஸ் / தயாநிதி',
+    planetTa: 'சனி (Saturn)',
+    category: 'sani',
+    detailTa: 'கருப்பு (கருப்பையா, கருப்பசாமி, கருநாகராஜ்), நீலம்/ஆகாயம் (நீலமேகம், நீலகண்டன், நீலாம்பிகை), நீண்ட முடி (கேசவன்), சாந்தி/சாந்தன்/சாந்தினி/ஸ்ரத்தா/சரஸ்வதி, அடிமை/தாசன் (முருகதாஸ், பாரிதாஸ், தாஸ் பிரகாஷ்), கருணை/நீதி (கருணாநிதி, தயாளம்மாள், நீதிமான்)!',
+  },
+  {
+    titleTa: '"நாதன்" — குருவா? சனியா? (மாணவர் கேள்வி)',
+    planetTa: 'குரு அல்லது சனி (குடும்ப நிலை சொல்லும்!)',
+    category: 'compound',
+    detailTa: 'குடும்பம் தொடர்ந்து வளர்ச்சியும் மரியாதையும் பெற்றால் குருவின் "நாதன்"; நீண்ட காலச் சிரமமும் தடையும் இருந்தால் சனியின் "நாதன்"! அதேபோல "ஸ்ரீனிவாசன்/பாலாஜி" = சந்திரன்; "பெரிய-" = குரு(+சனி).',
+  },
+  {
+    titleTa: 'கஜலட்சுமி · சொர்ணலதா · சுதா · பால்ராஜ் · அகில்',
+    planetTa: 'இரு கிரகக் கூட்டுப் பெயர்கள்!',
+    category: 'compound',
+    detailTa: 'கஜலட்சுமி/கஜேந்திரன் = குரு(கஜம்/யானை)+சுக்கிரன்(லட்சுமி); சொர்ணலதா = சொர்ணம்(குரு)+லதா; சுதா = சந்திரன் அல்லது சுக்கிரன்; பால்ராஜ்/தனபால் = பால் இணைவு; "அகில்" = இரு பொருள்/இரு கிரக இணைவு! முதலில் ஒற்றைக் கிரகம் பழகி, பிறகு ஜாதகத்தோடு இணைக்க வேண்டும்.',
+  },
+];
+
+const Class2PlanetDecoderWidget: React.FC = () => {
+  const [filter, setFilter] = useState<'all' | 'budhan' | 'guru' | 'sukran' | 'sani' | 'compound'>('all');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+
+  const visible =
+    filter === 'all'
+      ? CLASS2_NAME_CLUES
+      : CLASS2_NAME_CLUES.filter((item) => item.category === filter);
+
+  const activeItem = visible[selectedIdx] ?? visible[0];
+
+  return (
+    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold text-[#7C2D12]">
+          புதன் · குரு · சுக்கிரன் · சனி — பெயர் & காரகத்துவ ஆய்வகம்:
+        </p>
+        <div className="flex flex-wrap gap-1">
+          {[
+            { id: 'all', label: 'அனைத்தும்' },
+            { id: 'budhan', label: 'புதன்' },
+            { id: 'guru', label: 'குரு' },
+            { id: 'sukran', label: 'சுக்கிரன்' },
+            { id: 'sani', label: 'சனி' },
+            { id: 'compound', label: 'கூட்டு/நுட்பம்' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setFilter(tab.id as typeof filter);
+                setSelectedIdx(0);
+              }}
+              className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                filter === tab.id
+                  ? 'bg-[#7C2D12] text-white'
+                  : 'bg-[#EFE4CC] text-[#4E3A27] hover:bg-[#E5D3B3]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {visible.map((item, idx) => {
+          const isSelected = activeItem?.titleTa === item.titleTa;
+          return (
+            <button
+              key={item.titleTa}
+              type="button"
+              onClick={() => setSelectedIdx(idx)}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer text-left ${
+                isSelected
+                  ? 'bg-[#9A3412] text-white border-[#7C2D12]'
+                  : 'bg-white text-[#4A3723] border-[#DFC99E] hover:bg-amber-50'
+              }`}
+            >
+              {item.titleTa}
+            </button>
+          );
+        })}
+      </div>
+
+      {activeItem && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3.5 space-y-1">
+          <p className="text-xs text-[#7C5F3B]">
+            கிரகம்: <strong className="text-[#9A3412]">{activeItem.planetTa}</strong>
+          </p>
+          <p className="text-xs text-[#4A3723] leading-relaxed">{activeItem.detailTa}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const CLASS2_QUIZ: QuizQuestion[] = [
+  {
+    q: 'ஒரு குழந்தை 2–3 வயதாகியும் பேசவில்லை என்றால், தகவல் பரிமாற்றமாகிய பேச்சை எந்த பாவத்தில் பார்க்க வேண்டும்?',
+    options: ['2-ஆம் பாவம் மட்டுமே (பழைய முறை)', '3-ஆம் பாவம் (Communication) — 2-ஆம் பாவம் உறுதிமொழி/வாக்கு', '8-ஆம் பாவம்'],
+    correctIdx: 1,
+    explain: '2-ஆம் பாவம் "வாக்கு" என்பது கொடுத்த உறுதிமொழி/நாணயம்; பேச்சுத் தாமதம் = 3-ஆம் பாவம் (சனி பாதித்தால் தாமதம்)!',
+  },
+  {
+    q: 'கடன் பிரச்சனை & வங்கி ஏல வழக்கு உள்ள ஒருவர் வேலைக்குப் போகாமல் பரிகாரம் கேட்டால் உண்மையான தீர்வு என்ன?',
+    options: [
+      'வெறும் பரிகாரம் மட்டும் செய்வது',
+      'வருமானம்/பண வரவை அதிகரித்து மற்ற சொத்துகளைப் பயன்படுத்துவது',
+      'ஏழரை சனி முடியும் வரை காத்திருப்பது',
+    ],
+    correctIdx: 1,
+    explain: 'கையில் பணம் வந்தால் கடன் பயம் தானாகப் போகும்; முயற்சி, தொழில் மற்றும் சரியான முடிவுகளே தீர்வு!',
+  },
+  {
+    q: 'குருவின் சொந்த அனுபவத்தில், சனி தனது 3-ஆம் பாவத்தைப் பார்த்தபோது அவர் என்ன செய்தார்?',
+    options: [
+      'பயத்தினால் மனைவிக்கு வங்கி, சொத்து, காப்பீட்டு விவரங்களைக் குறிப்பேட்டில் எழுதிக் கொடுத்தார்',
+      'வெளிநாடு சென்றார்',
+      'புதிய வீடு வாங்கினார்',
+    ],
+    correctIdx: 0,
+    explain: '3-ஆம் பாவத்தில் சனி தாக்கினால் எதிர்காலப் பயமும் தயக்கமும் வரலாம்; அந்தப் பாவ வலிமையைப் புரிந்துகொள்வதே முக்கியம்!',
+  },
+  {
+    q: 'குழந்தை பிறப்பு உயிரியல் ரீதியாக 3, 4, 5 பாவங்களில் எவ்வாறு பிரிகிறது?',
+    options: [
+      '3=கருப்பை · 4=படிப்பு · 5=வயிறு',
+      '3=Sperm count/Fallopian tube · 4=Motility & கருப்பை · 5=புத்திர ஸ்தானம்',
+      '5-ஆம் பாவம் மட்டுமே போதும்',
+    ],
+    correctIdx: 1,
+    explain: '3-ஆம் வீடு உயிரணு எண்ணிக்கை/கருப்பாதை, 4-ஆம் வீடு இயக்க வேகம் (Motility) & கருப்பை, 5-ஆம் வீடு குழந்தை வளர்ச்சி — கணவன், மனைவி & முகூர்த்த லக்னம் அனைத்தும் பார்க்க வேண்டும்!',
+  },
+  {
+    q: '5-ஆம் பாவத்துடன் செவ்வாய் தொடர்பு கொண்டால் குலதெய்வ வழிபாடு பொதுவாக எவ்வாறு இருக்கும்?',
+    options: [
+      'மரம்/மலை இயற்கை வழிபாடு',
+      'ஆயுதம் ஏந்திய வீர / கிராம காவல் தெய்வ வழிபாடு',
+      'சப்த கன்னிமார்கள்',
+    ],
+    correctIdx: 1,
+    explain: 'சூரியன்=இயற்கை/மரம்/மலை; சந்திரன்=பழமையான அம்மன்; செவ்வாய்=ஆயுதம் ஏந்திய காவல் தெய்வம்; புதன்(+ராகு/கேது)=சப்த கன்னிமார்!',
+  },
+  {
+    q: 'சமையலில் உப்பு, மிளகாய்த் தூள், மசாலா, எண்ணெய் தனித்தனியாக இல்லாமல் ஒன்றாக இணைக்கும் சக்தி எந்த கிரகம்?',
+    options: ['குரு', 'புதன் (Connection / இணைப்பு)', 'செவ்வாய்'],
+    correctIdx: 1,
+    explain: 'சட்டை பட்டன், கண்ணாடி பிரேம், கம்ப்யூட்டர் திருகு, மசாலா கலவை, தரகர்/ஆப் இணைப்பு எல்லாம் புதனின் "Connecting People" குணம்!',
+  },
+  {
+    q: '"செல்வம்", "செல்வன்", "தனம்" ஆகிய பெயர்களுக்கு முதன்மை காரக கிரகம் எது?',
+    options: ['சுக்கிரன் மட்டுமே', 'குரு (Jupiter)', 'சனி'],
+    correctIdx: 1,
+    explain: 'செல்வம், வளம், சேமிப்பு & குழந்தை அன்புப் பெயர்கள் (குமார், பாபு, குட்டி, தேன்மொழி, சொர்ணா) அனைத்திற்கும் குருவே முதன்மை காரகம்!',
+  },
+  {
+    q: '"நாதன்" என்ற பெயர் குருவா அல்லது சனியா என்பதை எவ்வாறு கண்டறிய வேண்டும்?',
+    options: [
+      'எழுத்து எண்ணிக்கையை வைத்து',
+      'குடும்ப வளர்ச்சி & மரியாதை (குரு) vs நீண்டகால சிரமம் & தடை (சனி) வைத்து',
+      'பிறந்த கிழமையை வைத்து',
+    ],
+    correctIdx: 1,
+    explain: 'புத்தக விதியை மனப்பாடம் செய்யாமல், வாழ்க்கை அனுபவம் மற்றும் குடும்பச் சூழலுடன் இணைத்து ஆய்வு செய்ய வேண்டும்!',
+  },
+];
+
+const Class2QuizWidget: React.FC = () => {
+  const [qIdx, setQIdx] = useState(0);
+  const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [answeredCount, setAnsweredCount] = useState(0);
+
+  const current = CLASS2_QUIZ[qIdx];
+
+  const handleSelect = (optIdx: number) => {
+    if (selectedOpt !== null) return;
+    setSelectedOpt(optIdx);
+    setAnsweredCount((c) => c + 1);
+    if (optIdx === current.correctIdx) {
+      setScore((s) => s + 1);
+    }
+  };
+
+  const handleNextQ = () => {
+    setSelectedOpt(null);
+    setQIdx((prev) => (prev + 1) % CLASS2_QUIZ.length);
+  };
+
+  const handleReset = () => {
+    setQIdx(0);
+    setSelectedOpt(null);
+    setScore(0);
+    setAnsweredCount(0);
+  };
+
+  return (
+    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C2D12]">
+          <Trophy className="w-4 h-4 text-amber-600" />
+          <span>வகுப்பு 2 கேள்வி {qIdx + 1} / {CLASS2_QUIZ.length}</span>
+        </span>
+        <div className="flex items-center gap-3 text-xs font-semibold text-[#5C4530] tabular-nums">
+          <span>மதிப்பெண்: {score} / {answeredCount}</span>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-1 text-[11px] text-[#9A3412] hover:underline cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>மீண்டும்</span>
+          </button>
+        </div>
+      </div>
+
+      <p className="text-xs sm:text-[13px] font-bold text-[#2C221B] leading-relaxed">{current.q}</p>
+
+      <div className="space-y-1.5">
+        {current.options.map((opt, idx) => {
+          const isPicked = selectedOpt === idx;
+          const isRight = idx === current.correctIdx;
+          let style = 'bg-white text-[#3F2E1E] border-[#DFC99E] hover:bg-amber-50';
+          if (selectedOpt !== null) {
+            if (isRight) style = 'bg-emerald-700 text-white border-emerald-800';
+            else if (isPicked) style = 'bg-rose-700 text-white border-rose-800';
+            else style = 'bg-white/60 text-[#7A6144] border-[#E5CFA3]';
+          }
+          return (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => handleSelect(idx)}
+              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer flex items-center justify-between gap-2 ${style}`}
+            >
+              <span>{opt}</span>
+              {selectedOpt !== null && isRight && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+              {selectedOpt !== null && isPicked && !isRight && <XCircle className="w-4 h-4 shrink-0" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {selectedOpt !== null && (
+        <div className="rounded-xl bg-white border border-[#DFC99E] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="text-xs text-[#3F2E1E] leading-relaxed">{current.explain}</p>
+          <button
+            type="button"
+            onClick={handleNextQ}
+            className="px-3 py-1.5 rounded-lg bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-bold shrink-0 cursor-pointer"
+          >
+            அடுத்த கேள்வி →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const StoryWidget: React.FC<{ widget: InteractiveWidgetId }> = ({ widget }) => {
   switch (widget) {
     case 'rasi-ownership':
@@ -858,6 +1356,14 @@ export const StoryWidget: React.FC<{ widget: InteractiveWidgetId }> = ({ widget 
       return <NamePlanetExplorerWidget />;
     case 'class1-quiz':
       return <Class1QuizWidget />;
+    case 'sani-lagna-lens':
+      return <SaniLagnaLensWidget />;
+    case 'bhava-12-wheel':
+      return <Bhava12WheelWidget />;
+    case 'class2-planet-decoder':
+      return <Class2PlanetDecoderWidget />;
+    case 'class2-quiz':
+      return <Class2QuizWidget />;
     default:
       return null;
   }
