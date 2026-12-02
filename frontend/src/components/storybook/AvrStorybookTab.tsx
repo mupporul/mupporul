@@ -103,17 +103,28 @@ export const AvrStorybookTab: React.FC = () => {
       if (err?.status === 401) {
         api.setAuthToken(null);
       }
-      setBookError(err?.message || 'Unable to load private AVR Storybook.');
+      const rawMsg = err?.message || 'Unable to load private AVR Storybook.';
+      const friendlyMsg =
+        err?.status === 404
+          ? 'Backend endpoint /api/storybook/book returned 404. Please deploy the latest backend commit on Render (mupporul-backend → Save, rebuild, and deploy).'
+          : rawMsg;
+      setBookError(friendlyMsg);
     } finally {
       setIsFetchingBook(false);
     }
   }, []);
 
   useEffect(() => {
-    if (currentUser.role === 'admin' && hasAdminSessionToken && !bookData && !isFetchingBook) {
+    if (
+      currentUser.role === 'admin' &&
+      hasAdminSessionToken &&
+      !bookData &&
+      !isFetchingBook &&
+      !bookError
+    ) {
       loadBook(false);
     }
-  }, [currentUser.role, hasAdminSessionToken, bookData, isFetchingBook, loadBook]);
+  }, [currentUser.role, hasAdminSessionToken, bookData, isFetchingBook, bookError, loadBook]);
 
   const allPages = useMemo(() => (bookData ? buildBookPages(bookData) : []), [bookData]);
 
