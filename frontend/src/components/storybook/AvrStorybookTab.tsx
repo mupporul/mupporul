@@ -35,20 +35,20 @@ function buildBookPages(payload: StorybookPayload): StoryPage[] {
       },
     },
     {
+      id: 'table-of-contents',
+      kind: 'toc',
+      chapterId: 'toc',
+      kicker: `புத்தகப் பொருளடக்கம் · வகுப்புகள் 1–${classes.length}`,
+      title: 'நீங்கள் படிக்க விரும்பும் வகுப்பைத் தேர்ந்தெடுக்கவும்',
+      subtitle: 'வகுப்பு வாரியான நேரடி வழிசெலுத்தல் · ஒரு கிளிக்கில் செல்லுங்கள்',
+    },
+    {
       id: 'meet-the-class',
       kind: 'cast',
       chapterId: 'intro',
       kicker: 'கதாபாத்திர அறிமுகம்',
       title: 'குரு சதீஷ் குமாரும் வகுப்பு நண்பர்களும்',
       subtitle: `நம்மோடு ${manifest.plannedTotalClasses ?? 15} வகுப்புகளிலும் பயணிக்கப் போகும் நண்பர்கள்`,
-    },
-    {
-      id: 'table-of-contents',
-      kind: 'toc',
-      chapterId: 'toc',
-      kicker: 'புத்தகப் பொருளடக்கம்',
-      title: 'வகுப்பு வாரியான பாடப் பட்டியல்',
-      subtitle: 'எந்தப் பக்கத்திற்கும் ஒரே கிளிக்கில் பறந்து செல்லுங்கள்',
     },
   ];
 

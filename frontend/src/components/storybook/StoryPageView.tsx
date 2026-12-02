@@ -1,5 +1,5 @@
-import React from 'react';
-import { BookOpen, ChevronRight, Sparkles, ZoomIn } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, ChevronDown, ChevronRight, Sparkles, ZoomIn } from 'lucide-react';
 import { CharacterAvatar } from './CharacterAvatar';
 import { ProtectedStoryImage } from './ProtectedStoryImage';
 import { StoryWidget } from './StoryWidgets';
@@ -26,6 +26,7 @@ export const StoryPageView: React.FC<StoryPageViewProps> = ({
   onJumpToPageId,
   onZoomImage,
 }) => {
+  const [expandedClassId, setExpandedClassId] = useState<string | null>(null);
   const paperClass =
     side === 'left'
       ? 'storybook-paper-left'
@@ -154,38 +155,128 @@ export const StoryPageView: React.FC<StoryPageViewProps> = ({
         </div>
 
         <div className="mt-4 space-y-4 flex-1">
-          {classes.map((cls) => (
-            <div key={cls.id} className="rounded-2xl border border-[#DFC99E] bg-[#FFFDF7] p-4 space-y-3">
-              <div>
-                <p className="text-xs font-bold text-[#9A3412]">{cls.numberLabel}</p>
-                <h3 className="text-base font-tamil-title font-bold text-[#2C1E14] mt-0.5">
-                  {cls.title}
-                </h3>
-                <p className="text-xs text-[#6A5238] mt-1 leading-relaxed">{cls.summary}</p>
-              </div>
+          {/* Top Quick-Navigate Vaguppu Cards (immediately visible on open) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {classes.map((cls) => {
+              const firstPageId = cls.pages[0]?.id;
+              const lastPageId = cls.pages[cls.pages.length - 1]?.id;
+              const startIdx = firstPageId ? allPages.findIndex((ap) => ap.id === firstPageId) : -1;
+              const endIdx = lastPageId ? allPages.findIndex((ap) => ap.id === lastPageId) : -1;
+              const rangeLabel =
+                startIdx >= 0 && endIdx >= startIdx
+                  ? `பக்கம் ${startIdx}–${endIdx}`
+                  : `${cls.pages.length} பக்கங்கள்`;
 
-              <div className="space-y-1.5 pt-2 border-t border-[#EFE3C8]">
-                {cls.pages.map((p, idx) => {
-                  const pageIdx = allPages.findIndex((ap) => ap.id === p.id);
-                  return (
+              return (
+                <button
+                  key={`quick-${cls.id}`}
+                  type="button"
+                  onClick={() => firstPageId && onJumpToPageId?.(firstPageId)}
+                  className="text-left rounded-2xl border border-[#D4AF6A] bg-gradient-to-br from-[#FFFDF7] to-[#FEF4DA] hover:from-[#FEF3C7] hover:to-[#FDE68A]/70 p-3.5 shadow-xs transition-all cursor-pointer group flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-[#9A3412]">
+                        {cls.numberLabel}
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#7A5E3B] tabular-nums">
+                        {rangeLabel}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-tamil-title font-bold text-[#2C1E14] mt-1 leading-snug line-clamp-2">
+                      {cls.title}
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1.5 border-t border-[#EFE0B9] text-xs font-bold text-[#8C3B0B] group-hover:text-[#6B2804]">
+                    <span>{cls.numberLabel} திறக்க</span>
+                    <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Expandable Chapter Details per Vaguppu */}
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-bold text-[#7A5E3B]">
+              வகுப்பு வாரியான அத்தியாய விவரங்கள் (தொட்டுப் பார்க்கவும்)
+            </p>
+            {classes.map((cls) => {
+              const isOpen = expandedClassId === cls.id;
+              const firstPageId = cls.pages[0]?.id;
+              return (
+                <div key={cls.id} className="rounded-2xl border border-[#DFC99E] bg-[#FFFDF7] overflow-hidden">
+                  <div className="p-3.5 flex items-start justify-between gap-3">
                     <button
-                      key={p.id}
                       type="button"
-                      onClick={() => onJumpToPageId?.(p.id)}
-                      className="w-full flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg text-left hover:bg-[#FEF3C7] transition-colors cursor-pointer group"
+                      onClick={() => setExpandedClassId(isOpen ? null : cls.id)}
+                      className="flex-1 text-left cursor-pointer group"
                     >
-                      <span className="text-xs font-medium text-[#3F2E1E] group-hover:text-[#9A3412] truncate">
-                        {idx + 1}. {p.title}
-                      </span>
-                      <span className="text-[11px] font-semibold text-[#8A6D49] shrink-0 tabular-nums">
-                        பக்கம் {pageIdx}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#9A3412]">{cls.numberLabel}</span>
+                        <span className="text-[11px] text-[#7A6144] tabular-nums">
+                          · {cls.pages.length} பக்கங்கள்
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-tamil-title font-bold text-[#2C1E14] mt-0.5 group-hover:text-[#9A3412]">
+                        {cls.title}
+                      </h3>
+                      <p className="text-[11px] text-[#6A5238] mt-1 leading-relaxed line-clamp-2">
+                        {cls.summary}
+                      </p>
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                      {firstPageId && (
+                        <button
+                          type="button"
+                          onClick={() => onJumpToPageId?.(firstPageId)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-[#23160E] text-[11px] font-bold cursor-pointer"
+                        >
+                          <span>செல்க</span>
+                          <ChevronRight className="w-3 h-3" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setExpandedClassId(isOpen ? null : cls.id)}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A5E3B] hover:text-[#9A3412] cursor-pointer"
+                      >
+                        <span>{isOpen ? 'சுருக்கு' : 'பட்டியல்'}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+
+                  {isOpen && (
+                    <div className="px-3.5 pb-3.5 pt-2 border-t border-[#EFE3C8] space-y-1 bg-[#FFF9EB]/50">
+                      {cls.pages.map((p, idx) => {
+                        const pageIdx = allPages.findIndex((ap) => ap.id === p.id);
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => onJumpToPageId?.(p.id)}
+                            className="w-full flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg text-left hover:bg-[#FEF3C7] transition-colors cursor-pointer group"
+                          >
+                            <span className="text-xs font-medium text-[#3F2E1E] group-hover:text-[#9A3412] truncate">
+                              {idx + 1}. {p.title}
+                            </span>
+                            <span className="text-[11px] font-semibold text-[#8A6D49] shrink-0 tabular-nums">
+                              பக்கம் {pageIdx}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
 
           {remainingCount > 0 && (
             <div className="rounded-2xl border border-dashed border-[#D8C196] bg-[#FBF4E4]/70 p-3.5">
