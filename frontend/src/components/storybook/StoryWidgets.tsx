@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
+  Check,
   CheckCircle2,
+  Copy,
   Droplets,
   Flame,
   Lock,
@@ -836,13 +838,75 @@ const CLASS1_QUIZ: QuizQuestion[] = [
   },
 ];
 
-const Class1QuizWidget: React.FC = () => {
+const copyTextForWhatsApp = async (text: string): Promise<boolean> => {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below for iframe permissions
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+};
+
+const formatSingleQuestionForWhatsApp = (
+  label: string,
+  item: QuizQuestion,
+  includeAnswer: boolean
+): string => {
+  const optLabels = ['A', 'B', 'C', 'D'];
+  const lines = [
+    `*${label}*`,
+    `*கேள்வி:* ${item.q}`,
+    ...item.options.map((opt, idx) => `${optLabels[idx] ?? idx + 1}) ${opt}`),
+  ];
+  if (includeAnswer) {
+    lines.push(`✅ *சரியான விடை:* ${optLabels[item.correctIdx] ?? ''}) ${item.options[item.correctIdx]}`);
+    lines.push(`💡 *விளக்கம்:* ${item.explain}`);
+  } else {
+    lines.push('🤔 உங்கள் விடையை கமெண்ட் செய்யுங்கள்!');
+  }
+  return lines.join('\n');
+};
+
+const formatAllQuestionsForWhatsApp = (classTitle: string, items: QuizQuestion[]): string => {
+  const optLabels = ['A', 'B', 'C', 'D'];
+  const blocks = items.map((item, qNum) =>
+    [
+      `*${qNum + 1}) ${item.q}*`,
+      ...item.options.map((opt, idx) => `   ${optLabels[idx] ?? idx + 1}. ${opt}`),
+      `   ✅ *விடை:* ${item.options[item.correctIdx]}`,
+      `   💡 *விளக்கம்:* ${item.explain}`,
+    ].join('\n')
+  );
+  return [`*${classTitle} — பயிற்சி வினா-விடை (WhatsApp Study)*`, '', ...blocks].join('\n\n');
+};
+
+const StoryQuizWidget: React.FC<{ labelPrefix: string; questions: QuizQuestion[] }> = ({
+  labelPrefix,
+  questions,
+}) => {
   const [qIdx, setQIdx] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [answeredCount, setAnsweredCount] = useState(0);
+  const [copiedMode, setCopiedMode] = useState<'single' | 'all' | null>(null);
 
-  const current = CLASS1_QUIZ[qIdx];
+  const current = questions[qIdx];
 
   const handleSelect = (optIdx: number) => {
     if (selectedOpt !== null) return;
@@ -855,7 +919,7 @@ const Class1QuizWidget: React.FC = () => {
 
   const handleNextQ = () => {
     setSelectedOpt(null);
-    setQIdx((prev) => (prev + 1) % CLASS1_QUIZ.length);
+    setQIdx((prev) => (prev + 1) % questions.length);
   };
 
   const handleReset = () => {
@@ -865,15 +929,77 @@ const Class1QuizWidget: React.FC = () => {
     setAnsweredCount(0);
   };
 
+  const handleCopySingle = async () => {
+    const text = formatSingleQuestionForWhatsApp(
+      `${labelPrefix} · கேள்வி ${qIdx + 1}/${questions.length}`,
+      current,
+      selectedOpt !== null
+    );
+    const ok = await copyTextForWhatsApp(text);
+    if (ok) {
+      setCopiedMode('single');
+      window.setTimeout(() => setCopiedMode(null), 2000);
+    }
+  };
+
+  const handleCopyAll = async () => {
+    const text = formatAllQuestionsForWhatsApp(labelPrefix, questions);
+    const ok = await copyTextForWhatsApp(text);
+    if (ok) {
+      setCopiedMode('all');
+      window.setTimeout(() => setCopiedMode(null), 2000);
+    }
+  };
+
   return (
     <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C2D12]">
           <Trophy className="w-4 h-4 text-amber-600" />
-          <span>கேள்வி {qIdx + 1} / {CLASS1_QUIZ.length}</span>
+          <span>
+            {labelPrefix} கேள்வி {qIdx + 1} / {questions.length}
+          </span>
         </span>
-        <div className="flex items-center gap-3 text-xs font-semibold text-[#5C4530] tabular-nums">
-          <span>மதிப்பெண்: {score} / {answeredCount}</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5C4530] tabular-nums">
+          <span>
+            மதிப்பெண்: {score} / {answeredCount}
+          </span>
+          <button
+            type="button"
+            onClick={handleCopySingle}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-[#DFC99E] text-[11px] text-[#047857] hover:bg-emerald-50 cursor-pointer"
+            title="இந்தக் கேள்வியை WhatsApp-க்கு நகலெடுக்கவும்"
+          >
+            {copiedMode === 'single' ? (
+              <>
+                <Check className="w-3 h-3" />
+                <span>நகலெடுக்கப்பட்டது!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3 h-3" />
+                <span>WhatsApp நகலெடு</span>
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyAll}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-[#DFC99E] text-[11px] text-[#7C2D12] hover:bg-amber-50 cursor-pointer"
+            title="இந்த வகுப்பின் அனைத்து Q&A-களையும் WhatsApp-க்கு நகலெடுக்கவும்"
+          >
+            {copiedMode === 'all' ? (
+              <>
+                <Check className="w-3 h-3" />
+                <span>அனைத்தும் நகல்!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3 h-3" />
+                <span>அனைத்து Q&amp;A</span>
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={handleReset}
@@ -927,6 +1053,10 @@ const Class1QuizWidget: React.FC = () => {
     </div>
   );
 };
+
+const Class1QuizWidget: React.FC = () => (
+  <StoryQuizWidget labelPrefix="வகுப்பு 1" questions={CLASS1_QUIZ} />
+);
 
 /* ── CLASS 2 WIDGETS ─────────────────────────────────────────────────────── */
 
@@ -1449,97 +1579,9 @@ const CLASS2_QUIZ: QuizQuestion[] = [
   },
 ];
 
-const Class2QuizWidget: React.FC = () => {
-  const [qIdx, setQIdx] = useState(0);
-  const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
-  const [answeredCount, setAnsweredCount] = useState(0);
-
-  const current = CLASS2_QUIZ[qIdx];
-
-  const handleSelect = (optIdx: number) => {
-    if (selectedOpt !== null) return;
-    setSelectedOpt(optIdx);
-    setAnsweredCount((c) => c + 1);
-    if (optIdx === current.correctIdx) {
-      setScore((s) => s + 1);
-    }
-  };
-
-  const handleNextQ = () => {
-    setSelectedOpt(null);
-    setQIdx((prev) => (prev + 1) % CLASS2_QUIZ.length);
-  };
-
-  const handleReset = () => {
-    setQIdx(0);
-    setSelectedOpt(null);
-    setScore(0);
-    setAnsweredCount(0);
-  };
-
-  return (
-    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C2D12]">
-          <Trophy className="w-4 h-4 text-amber-600" />
-          <span>வகுப்பு 2 கேள்வி {qIdx + 1} / {CLASS2_QUIZ.length}</span>
-        </span>
-        <div className="flex items-center gap-3 text-xs font-semibold text-[#5C4530] tabular-nums">
-          <span>மதிப்பெண்: {score} / {answeredCount}</span>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1 text-[11px] text-[#9A3412] hover:underline cursor-pointer"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>மீண்டும்</span>
-          </button>
-        </div>
-      </div>
-
-      <p className="text-xs sm:text-[13px] font-bold text-[#2C221B] leading-relaxed">{current.q}</p>
-
-      <div className="space-y-1.5">
-        {current.options.map((opt, idx) => {
-          const isPicked = selectedOpt === idx;
-          const isRight = idx === current.correctIdx;
-          let style = 'bg-white text-[#3F2E1E] border-[#DFC99E] hover:bg-amber-50';
-          if (selectedOpt !== null) {
-            if (isRight) style = 'bg-emerald-700 text-white border-emerald-800';
-            else if (isPicked) style = 'bg-rose-700 text-white border-rose-800';
-            else style = 'bg-white/60 text-[#7A6144] border-[#E5CFA3]';
-          }
-          return (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => handleSelect(idx)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer flex items-center justify-between gap-2 ${style}`}
-            >
-              <span>{opt}</span>
-              {selectedOpt !== null && isRight && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-              {selectedOpt !== null && isPicked && !isRight && <XCircle className="w-4 h-4 shrink-0" />}
-            </button>
-          );
-        })}
-      </div>
-
-      {selectedOpt !== null && (
-        <div className="rounded-xl bg-white border border-[#DFC99E] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p className="text-xs text-[#3F2E1E] leading-relaxed">{current.explain}</p>
-          <button
-            type="button"
-            onClick={handleNextQ}
-            className="px-3 py-1.5 rounded-lg bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-bold shrink-0 cursor-pointer"
-          >
-            அடுத்த கேள்வி →
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
+const Class2QuizWidget: React.FC = () => (
+  <StoryQuizWidget labelPrefix="வகுப்பு 2" questions={CLASS2_QUIZ} />
+);
 
 /* ── CLASS 3 WIDGETS ─────────────────────────────────────────────────────── */
 
@@ -2152,97 +2194,9 @@ const CLASS3_QUIZ: QuizQuestion[] = [
   },
 ];
 
-const Class3QuizWidget: React.FC = () => {
-  const [qIdx, setQIdx] = useState(0);
-  const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
-  const [answeredCount, setAnsweredCount] = useState(0);
-
-  const current = CLASS3_QUIZ[qIdx];
-
-  const handleSelect = (optIdx: number) => {
-    if (selectedOpt !== null) return;
-    setSelectedOpt(optIdx);
-    setAnsweredCount((c) => c + 1);
-    if (optIdx === current.correctIdx) {
-      setScore((s) => s + 1);
-    }
-  };
-
-  const handleNextQ = () => {
-    setSelectedOpt(null);
-    setQIdx((prev) => (prev + 1) % CLASS3_QUIZ.length);
-  };
-
-  const handleReset = () => {
-    setQIdx(0);
-    setSelectedOpt(null);
-    setScore(0);
-    setAnsweredCount(0);
-  };
-
-  return (
-    <div className="rounded-2xl border border-[#DFC99E] bg-[#FBF4E4] p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C2D12]">
-          <Trophy className="w-4 h-4 text-amber-600" />
-          <span>வகுப்பு 3 கேள்வி {qIdx + 1} / {CLASS3_QUIZ.length}</span>
-        </span>
-        <div className="flex items-center gap-3 text-xs font-semibold text-[#5C4530] tabular-nums">
-          <span>மதிப்பெண்: {score} / {answeredCount}</span>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1 text-[11px] text-[#9A3412] hover:underline cursor-pointer"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>மீண்டும்</span>
-          </button>
-        </div>
-      </div>
-
-      <p className="text-xs sm:text-[13px] font-bold text-[#2C221B] leading-relaxed">{current.q}</p>
-
-      <div className="space-y-1.5">
-        {current.options.map((opt, idx) => {
-          const isPicked = selectedOpt === idx;
-          const isRight = idx === current.correctIdx;
-          let style = 'bg-white text-[#3F2E1E] border-[#DFC99E] hover:bg-amber-50';
-          if (selectedOpt !== null) {
-            if (isRight) style = 'bg-emerald-700 text-white border-emerald-800';
-            else if (isPicked) style = 'bg-rose-700 text-white border-rose-800';
-            else style = 'bg-white/60 text-[#7A6144] border-[#E5CFA3]';
-          }
-          return (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => handleSelect(idx)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer flex items-center justify-between gap-2 ${style}`}
-            >
-              <span>{opt}</span>
-              {selectedOpt !== null && isRight && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-              {selectedOpt !== null && isPicked && !isRight && <XCircle className="w-4 h-4 shrink-0" />}
-            </button>
-          );
-        })}
-      </div>
-
-      {selectedOpt !== null && (
-        <div className="rounded-xl bg-white border border-[#DFC99E] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p className="text-xs text-[#3F2E1E] leading-relaxed">{current.explain}</p>
-          <button
-            type="button"
-            onClick={handleNextQ}
-            className="px-3 py-1.5 rounded-lg bg-[#9A3412] hover:bg-[#7C2D12] text-white text-xs font-bold shrink-0 cursor-pointer"
-          >
-            அடுத்த கேள்வி →
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
+const Class3QuizWidget: React.FC = () => (
+  <StoryQuizWidget labelPrefix="வகுப்பு 3" questions={CLASS3_QUIZ} />
+);
 
 export const StoryWidget: React.FC<{ widget: InteractiveWidgetId }> = ({ widget }) => {
   switch (widget) {

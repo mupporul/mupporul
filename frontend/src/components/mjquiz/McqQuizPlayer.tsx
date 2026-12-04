@@ -4,8 +4,10 @@ import {
   ArrowRight,
   Bookmark,
   BookOpen,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   Flame,
   Lock,
   XCircle,
@@ -43,6 +45,7 @@ export const McqQuizPlayer: React.FC<McqQuizPlayerProps> = ({
   const [streak, setStreak] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [history, setHistory] = useState<McqHistoryItem[]>([]);
+  const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
 
   const currentQuestion = questions[currentIndex];
   const isBookmarked = currentQuestion ? bookmarkedIds.includes(currentQuestion.id) : false;
@@ -137,6 +140,45 @@ export const McqQuizPlayer: React.FC<McqQuizPlayerProps> = ({
   const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
   const secs = String(elapsedSeconds % 60).padStart(2, '0');
 
+  const handleCopyForWhatsApp = async () => {
+    if (!currentQuestion) return;
+    const labels = ['A', 'B', 'C', 'D'];
+    const lines = [
+      `*${title} · #${currentQuestion.ch}*`,
+      `*கேள்வி:* ${currentQuestion.question}`,
+      ...currentQuestion.options.map((opt, idx) => `${labels[idx] ?? idx + 1}) ${opt}`),
+    ];
+    if (isLocked && !examMode) {
+      lines.push(
+        `✅ *சரியான விடை:* ${labels[currentQuestion.answerIndex] ?? ''}) ${currentQuestion.options[currentQuestion.answerIndex]}`
+      );
+      if (currentQuestion.explanation) {
+        lines.push(`💡 *விளக்கம்:* ${currentQuestion.explanation}`);
+      }
+    } else {
+      lines.push('🤔 உங்கள் விடையை குரூப்பில் பகிருங்கள்!');
+    }
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedWhatsApp(true);
+      window.setTimeout(() => setCopiedWhatsApp(false), 2000);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      if (document.execCommand('copy')) {
+        setCopiedWhatsApp(true);
+        window.setTimeout(() => setCopiedWhatsApp(false), 2000);
+      }
+      document.body.removeChild(ta);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-2xl space-y-4 sm:space-y-5 px-3 sm:px-4 py-4 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#212437] text-xs">
@@ -185,23 +227,43 @@ export const McqQuizPlayer: React.FC<McqQuizPlayerProps> = ({
       </div>
 
       <div className="rounded-3xl bg-[#141624] border border-[#272b44] p-4 sm:p-5 shadow-xl space-y-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-bold text-[#f5a623] font-tamil">
             {title} · #{currentQuestion.ch}
           </span>
-          <button
-            type="button"
-            onClick={() => onToggleBookmark(currentQuestion.id)}
-            className={`inline-flex items-center gap-1 text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-full border transition-all font-tamil ${
-              isBookmarked
-                ? 'bg-cyan-500/15 border-cyan-400 text-cyan-300'
-                : 'bg-[#181a27] border-[#2e3146] text-gray-400 hover:text-cyan-300'
-            }`}
-            title="கேள்வியைக் குறித்து வை"
-          >
-            <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-cyan-400 text-cyan-400' : ''}`} />
-            <span>{isBookmarked ? 'குறித்தது' : 'குறித்து வை'}</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleCopyForWhatsApp}
+              className="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-full border bg-[#181a27] border-[#2e3146] text-emerald-300 hover:border-emerald-400 transition-all font-tamil"
+              title="WhatsApp-க்கு நகலெடுக்கவும்"
+            >
+              {copiedWhatsApp ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>நகலெடுக்கப்பட்டது!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>WhatsApp நகலெடு</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleBookmark(currentQuestion.id)}
+              className={`inline-flex items-center gap-1 text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-full border transition-all font-tamil ${
+                isBookmarked
+                  ? 'bg-cyan-500/15 border-cyan-400 text-cyan-300'
+                  : 'bg-[#181a27] border-[#2e3146] text-gray-400 hover:text-cyan-300'
+              }`}
+              title="கேள்வியைக் குறித்து வை"
+            >
+              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-cyan-400 text-cyan-400' : ''}`} />
+              <span>{isBookmarked ? 'குறித்தது' : 'குறித்து வை'}</span>
+            </button>
+          </div>
         </div>
 
         <h2 className="text-base sm:text-lg font-extrabold text-gray-100 font-tamil leading-relaxed">

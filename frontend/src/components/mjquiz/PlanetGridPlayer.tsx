@@ -3,7 +3,9 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Check,
   CheckCircle2,
+  Copy,
   Flame,
   Lock,
   Sparkles,
@@ -36,6 +38,7 @@ export const PlanetGridPlayer: React.FC<PlanetGridPlayerProps> = ({
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [history, setHistory] = useState<PlanetHistoryItem[]>([]);
+  const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
 
   const currentPuzzle = puzzles[currentIndex];
   if (!currentPuzzle) return null;
@@ -111,6 +114,47 @@ export const PlanetGridPlayer: React.FC<PlanetGridPlayerProps> = ({
     selectedPlanets.every((p) => correctSet.has(p)) &&
     targetPlanets.every((p) => userSet.has(p));
 
+  const handleCopyForWhatsApp = async () => {
+    const planetLabels = targetPlanets
+      .map((id) => {
+        const p = MJ_PLANET_BY_ID.get(id);
+        return p ? `${p.ta} (${p.en})` : id;
+      })
+      .join(' · ');
+
+    const lines = [
+      `*${title} · அத்தியாயம் ${currentPuzzle.ch}*`,
+      `*பெயர் / புதிர்:* ${currentPuzzle.title}`,
+      `*பொருள் குறிப்பு:* ${currentPuzzle.subtitle}`,
+      'நவகிரகங்களில் தொடர்புடைய கிரகங்கள் எவை?',
+    ];
+    if (isLocked) {
+      lines.push(`✅ *சரியான கிரகங்கள்:* ${planetLabels}`);
+      lines.push(`💡 *விளக்கம்:* ${currentPuzzle.meaning}`);
+    } else {
+      lines.push('🤔 உங்கள் விடையை குரூப்பில் சொல்லுங்கள்!');
+    }
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedWhatsApp(true);
+      window.setTimeout(() => setCopiedWhatsApp(false), 2000);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      if (document.execCommand('copy')) {
+        setCopiedWhatsApp(true);
+        window.setTimeout(() => setCopiedWhatsApp(false), 2000);
+      }
+      document.body.removeChild(ta);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-2xl space-y-4 sm:space-y-5 px-3 sm:px-4 py-4 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#212437] text-xs">
@@ -147,8 +191,28 @@ export const PlanetGridPlayer: React.FC<PlanetGridPlayerProps> = ({
       </div>
 
       <div className="rounded-3xl bg-[#141624] border border-[#272b44] shadow-xl p-4 sm:p-5 space-y-1.5">
-        <div className="text-[11px] font-bold text-[#f5a623] font-tamil">
-          {title} · அத்தியாயம் {currentPuzzle.ch}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] font-bold text-[#f5a623] font-tamil">
+            {title} · அத்தியாயம் {currentPuzzle.ch}
+          </div>
+          <button
+            type="button"
+            onClick={handleCopyForWhatsApp}
+            className="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-full border bg-[#181a27] border-[#2e3146] text-emerald-300 hover:border-emerald-400 transition-all font-tamil"
+            title="WhatsApp-க்கு நகலெடுக்கவும்"
+          >
+            {copiedWhatsApp ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <span>நகலெடுக்கப்பட்டது!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>WhatsApp நகலெடு</span>
+              </>
+            )}
+          </button>
         </div>
         <h2 className="text-lg sm:text-xl font-extrabold text-gray-100 font-tamil">
           {currentPuzzle.title}
