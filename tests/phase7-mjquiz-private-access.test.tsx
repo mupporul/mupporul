@@ -71,18 +71,27 @@ describe('Phase 7: MJQuiz Private Backend Delivery & No Public External URL', ()
     expect(badTokenRes.body.success).toBe(false);
   });
 
-  it('allows signed-in Mupporul users and admins to load MJQuiz sources from GET /api/mjquiz/sources', async () => {
+  it('rejects regular user role with 403 and allows signed-in contributors and admins to load MJQuiz sources from GET /api/mjquiz/sources', async () => {
     const ts = Date.now();
     const viewerUsername = `mjquiz_viewer_${ts}`;
+    const contributorUsername = `mjquiz_contrib_${ts}`;
     const pw = 'ViewerPass@123';
 
-    const createRes = await request(app).post('/api/users').send({
+    const createViewerRes = await request(app).post('/api/users').send({
       name: 'Quiz Viewer',
       username: viewerUsername,
       password: pw,
       role: 'user',
     });
-    expect(createRes.status).toBe(201);
+    expect(createViewerRes.status).toBe(201);
+
+    const createContribRes = await request(app).post('/api/users').send({
+      name: 'Quiz Contributor',
+      username: contributorUsername,
+      password: pw,
+      role: 'contributor',
+    });
+    expect(createContribRes.status).toBe(201);
 
     const userLogin = await request(app)
       .post('/api/users/login')
@@ -93,11 +102,23 @@ describe('Phase 7: MJQuiz Private Backend Delivery & No Public External URL', ()
     const userQuizRes = await request(app)
       .get('/api/mjquiz/sources')
       .set('Authorization', `Bearer ${userLogin.body.token}`);
-    expect(userQuizRes.status).toBe(200);
-    expect(userQuizRes.body.success).toBe(true);
-    expect(userQuizRes.body.data.questionsText.length).toBeGreaterThan(20);
-    expect(userQuizRes.body.data.answersText.length).toBeGreaterThan(5);
-    expect(userQuizRes.body.data.puzzlesText.length).toBeGreaterThan(10);
+    expect(userQuizRes.status).toBe(403);
+    expect(userQuizRes.body.success).toBe(false);
+
+    const contribLogin = await request(app)
+      .post('/api/users/login')
+      .send({ identifier: contributorUsername, password: pw });
+    expect(contribLogin.status).toBe(200);
+    expect(typeof contribLogin.body.token).toBe('string');
+
+    const contribQuizRes = await request(app)
+      .get('/api/mjquiz/sources')
+      .set('Authorization', `Bearer ${contribLogin.body.token}`);
+    expect(contribQuizRes.status).toBe(200);
+    expect(contribQuizRes.body.success).toBe(true);
+    expect(contribQuizRes.body.data.questionsText.length).toBeGreaterThan(20);
+    expect(contribQuizRes.body.data.answersText.length).toBeGreaterThan(5);
+    expect(contribQuizRes.body.data.puzzlesText.length).toBeGreaterThan(10);
 
     const adminLogin = await request(app)
       .post('/api/users/login')
@@ -110,11 +131,47 @@ describe('Phase 7: MJQuiz Private Backend Delivery & No Public External URL', ()
     expect(adminQuizRes.status).toBe(200);
     expect(adminQuizRes.body.success).toBe(true);
 
-    await request(app).delete(`/api/users/${createRes.body.data.id}`);
+    await request(app).delete(`/api/users/${createViewerRes.body.data.id}`);
+    await request(app).delete(`/api/users/${createContribRes.body.data.id}`);
   });
 
-  it('renders native MJQuiz workspace without external iframe or github.io/mjquiz URLs', () => {
+  it('hides MJQuiz (பாடத்திட்டம்) for user role and renders native workspace for contributor and admin without external URLs', () => {
     const spy = vi.spyOn(AppContextModule, 'useApp');
+
+    spy.mockReturnValue({
+      temples: [],
+      setActiveTab: vi.fn(),
+      openDetailModal: vi.fn(),
+      deities: [],
+      preferredQuizSource: 'mjquiz',
+      setPreferredQuizSource: vi.fn(),
+      currentUser: { id: 'user-viewer', username: 'viewer', role: 'user' },
+      hasSessionToken: false,
+      verifySessionPassword: vi.fn(),
+    } as any);
+
+    const userRender = render(<QuizTab />);
+    expect(screen.queryByText('MJQuiz (பாடத்திட்டம்)')).toBeNull();
+    expect(screen.queryByText('Unlock MJQuiz')).toBeNull();
+    userRender.unmount();
+
+    spy.mockReturnValue({
+      temples: [],
+      setActiveTab: vi.fn(),
+      openDetailModal: vi.fn(),
+      deities: [],
+      preferredQuizSource: 'mjquiz',
+      setPreferredQuizSource: vi.fn(),
+      currentUser: { id: 'user-contrib', username: 'contrib', role: 'contributor' },
+      hasSessionToken: false,
+      verifySessionPassword: vi.fn(),
+    } as any);
+
+    const contribRender = render(<QuizTab />);
+    expect(screen.getByText('MJQuiz (பாடத்திட்டம்)')).toBeInTheDocument();
+    expect(screen.getByText('Unlock MJQuiz')).toBeInTheDocument();
+    contribRender.unmount();
+
     spy.mockReturnValue({
       temples: [],
       setActiveTab: vi.fn(),
@@ -130,6 +187,7 @@ describe('Phase 7: MJQuiz Private Backend Delivery & No Public External URL', ()
     const { container } = render(<QuizTab />);
     expect(container.querySelector('iframe')).toBeNull();
     expect(container.innerHTML).not.toContain('mupporul.github.io/mjquiz');
+    expect(screen.getByText('MJQuiz (பாடத்திட்டம்)')).toBeInTheDocument();
     expect(screen.getByText('Unlock MJQuiz')).toBeInTheDocument();
   });
 
