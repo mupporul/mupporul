@@ -34,6 +34,7 @@ const PROGRESS_STORAGE_KEY = 'mjquiz_chapter_progress_v1';
 export const MjQuizWorkspace: React.FC = () => {
   const { currentUser, hasSessionToken, verifySessionPassword, setActiveTab } = useApp();
   const canAccessBook = currentUser.role === 'admin';
+  const canAccessMjQuiz = currentUser.role === 'contributor' || currentUser.role === 'admin';
 
   const [questionsText, setQuestionsText] = useState('');
   const [answersText, setAnswersText] = useState('');
@@ -166,10 +167,10 @@ export const MjQuizWorkspace: React.FC = () => {
   );
 
   useEffect(() => {
-    if (hasSessionToken && questions.length === 0 && !isLoading) {
+    if (canAccessMjQuiz && hasSessionToken && questions.length === 0 && !isLoading) {
       void loadPrivateQuizSources();
     }
-  }, [hasSessionToken, questions.length, isLoading, loadPrivateQuizSources]);
+  }, [canAccessMjQuiz, hasSessionToken, questions.length, isLoading, loadPrivateQuizSources]);
 
   const chapters = useMemo<ChapterSummary[]>(() => {
     const map = new Map<string, ChapterSummary>();
@@ -338,6 +339,19 @@ export const MjQuizWorkspace: React.FC = () => {
       setIsUnlocking(false);
     }
   };
+
+  if (!canAccessMjQuiz) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 bg-[#0d0f18]">
+        <div className="w-full max-w-md rounded-3xl border border-[#272b44] bg-[#121524] p-6 text-center space-y-2">
+          <h2 className="text-base font-bold text-gray-100">Access Restricted</h2>
+          <p className="text-xs text-gray-400">
+            MJQuiz (பாடத்திட்டம்) is available only for Contributor and Admin accounts.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!hasSessionToken || (!isLoading && questions.length === 0 && loadError && !api.hasAuthToken())) {
     return (

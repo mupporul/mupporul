@@ -276,6 +276,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
   const [hasAdminSessionToken, setHasAdminSessionToken] = useState<boolean>(() => api.hasAuthToken());
   const [preferredQuizSource, setPreferredQuizSource] = useState<'temple' | 'mjquiz'>('temple');
+
+  useEffect(() => {
+    if (currentUser.role !== 'contributor' && currentUser.role !== 'admin' && preferredQuizSource === 'mjquiz') {
+      setPreferredQuizSource('temple');
+    }
+  }, [currentUser.role, preferredQuizSource]);
+
   const [activeTab, setActiveTabState] = useState<AppTab>('temples');
   const [isTabLoading, setIsTabLoading] = useState<boolean>(false);
   const [actionLoadingText, setActionLoadingText] = useState<string | null>(null);
@@ -1177,6 +1184,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const openMjQuiz = () => {
+    if (currentUser.role !== 'contributor' && currentUser.role !== 'admin') {
+      return;
+    }
     setPreferredQuizSource('mjquiz');
     setActiveTab('quiz');
   };

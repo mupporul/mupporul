@@ -38,6 +38,7 @@ interface QuestionHistoryItem {
 
 export const QuizTab: React.FC = () => {
   const {
+    currentUser,
     temples,
     setActiveTab,
     openDetailModal,
@@ -45,6 +46,8 @@ export const QuizTab: React.FC = () => {
     preferredQuizSource,
     setPreferredQuizSource,
   } = useApp();
+
+  const canAccessMjQuiz = currentUser.role === 'contributor' || currentUser.role === 'admin';
 
   // Only include temples that have at least 1 valid Navagraha planet assigned
   const eligibleTemples = useMemo(
@@ -57,6 +60,12 @@ export const QuizTab: React.FC = () => {
 
   const quizSource = preferredQuizSource;
   const setQuizSource = setPreferredQuizSource;
+
+  useEffect(() => {
+    if (!canAccessMjQuiz && quizSource === 'mjquiz') {
+      setQuizSource('temple');
+    }
+  }, [canAccessMjQuiz, quizSource, setQuizSource]);
 
   // Pick up to 10 randomized temples on the fly from eligible planet-tagged temples
   const [quizTemples, setQuizTemples] = useState<Temple[]>([]);
@@ -184,39 +193,43 @@ export const QuizTab: React.FC = () => {
     }
   };
 
-  const renderModeSwitcher = () => (
-    <div className="shrink-0 w-full border-b border-[#1f2233] bg-[#0d0f18]/95 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div className="inline-flex items-center p-1 rounded-full bg-[#141624] border border-[#272b44] gap-1">
-        <button
-          type="button"
-          onClick={() => setQuizSource('temple')}
-          className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all font-tamil ${
-            quizSource === 'temple'
-              ? 'bg-[#f5a623] text-black shadow-sm shadow-amber-500/20'
-              : 'text-gray-300 hover:text-white'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>கோவில் வினாடி வினா</span>
-        </button>
+  const renderModeSwitcher = () => {
+    if (!canAccessMjQuiz) return null;
 
-        <button
-          type="button"
-          onClick={() => setQuizSource('mjquiz')}
-          className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all font-tamil ${
-            quizSource === 'mjquiz'
-              ? 'bg-[#f5a623] text-black shadow-sm shadow-amber-500/20'
-              : 'text-gray-300 hover:text-white'
-          }`}
-        >
-          <GraduationCap className="w-3.5 h-3.5" />
-          <span>MJQuiz (பாடத்திட்டம்)</span>
-        </button>
+    return (
+      <div className="shrink-0 w-full border-b border-[#1f2233] bg-[#0d0f18]/95 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center p-1 rounded-full bg-[#141624] border border-[#272b44] gap-1">
+          <button
+            type="button"
+            onClick={() => setQuizSource('temple')}
+            className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all font-tamil ${
+              quizSource === 'temple'
+                ? 'bg-[#f5a623] text-black shadow-sm shadow-amber-500/20'
+                : 'text-gray-300 hover:text-white'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>கோவில் வினாடி வினா</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setQuizSource('mjquiz')}
+            className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all font-tamil ${
+              quizSource === 'mjquiz'
+                ? 'bg-[#f5a623] text-black shadow-sm shadow-amber-500/20'
+                : 'text-gray-300 hover:text-white'
+            }`}
+          >
+            <GraduationCap className="w-3.5 h-3.5" />
+            <span>MJQuiz (பாடத்திட்டம்)</span>
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
-  if (quizSource === 'mjquiz') {
+  if (quizSource === 'mjquiz' && canAccessMjQuiz) {
     return (
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#0d0f18]">
         {renderModeSwitcher()}

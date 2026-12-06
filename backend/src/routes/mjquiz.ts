@@ -1,8 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { AuthenticatedRequest } from '../middleware/requireAdmin.js';
 
 export interface MjQuizSourcesPayload {
   coursesText: string;
@@ -142,10 +143,21 @@ async function resolveMjQuizSources(forceRefresh = false): Promise<MjQuizSources
 
 export const mjquizRouter = Router();
 
-// All MJQuiz endpoints strictly require an authenticated Mupporul session
+// All MJQuiz endpoints strictly require an authenticated Contributor or Admin session
 mjquizRouter.use(requireAuth);
+mjquizRouter.use((req: Request, res: Response, next: NextFunction) => {
+  const role = (req as AuthenticatedRequest).authUser?.role;
+  if (role !== 'contributor' && role !== 'admin') {
+    res.status(403).json({
+      success: false,
+      error: 'Forbidden: MJQuiz is restricted to contributor and admin accounts.',
+    });
+    return;
+  }
+  next();
+});
 
-// GET /api/mjquiz/sources - Fetch private MJQuiz .txt sources for authenticated users only
+// GET /api/mjquiz/sources - Fetch private MJQuiz .txt sources for contributors and admins only
 mjquizRouter.get('/sources', async (req: Request, res: Response) => {
   try {
     const forceRefresh = req.query.refresh === '1';
